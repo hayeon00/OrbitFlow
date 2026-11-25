@@ -7,6 +7,7 @@ import com.finalproj.orbitflow.hr.company.entity.Company;
 import com.finalproj.orbitflow.hr.company.repository.CompanyRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import net.javacrumbs.shedlock.spring.annotation.SchedulerLock;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -22,6 +23,11 @@ import java.util.List;
  * → 00:20 월별 연차 → 00:25 정기 연차 (모두 Asia/Seoul)
  *
  * 시간·설정 플래그·실패 로깅만 담당하고 실제 처리는 각 서비스에 위임한다.
+ *
+ * 서버가 여러 대여도 각 배치는 ShedLock(shedlock 테이블)으로 한 서버에서만 실행된다.
+ * - lockAtMostFor: 서버가 실행 중 죽어도 락이 풀리는 상한. 배치 최대 소요시간보다 넉넉히 잡는다.
+ * - lockAtLeastFor: 배치가 금방 끝나도 이 시간 동안은 락을 유지해,
+ *   크론이 몇 초 늦게 뜬 다른 서버가 같은 배치를 다시 실행하지 않도록 한다.
  *
  * @author : rlagkdus
  * @filename : LeaveScheduler
@@ -55,6 +61,7 @@ public class LeaveScheduler {
             cron = "0 20 0 * * *",
             zone = "Asia/Seoul"
     )
+    @SchedulerLock(name = "leave_monthlyAccrual", lockAtMostFor = "PT1H", lockAtLeastFor = "PT1M")
     public void runLeaveAccrualBatch() {
 
         if (!accrualEnabled) {
@@ -90,6 +97,7 @@ public class LeaveScheduler {
             cron = "0 25 0 * * *",
             zone = "Asia/Seoul"
     )
+    @SchedulerLock(name = "leave_regularAccrual", lockAtMostFor = "PT1H", lockAtLeastFor = "PT1M")
     public void runRegularLeaveAccrualBatch() {
 
         if (!regularAccrualEnabled) {
@@ -119,6 +127,7 @@ public class LeaveScheduler {
 
 
     @Scheduled(cron = "0 5 0 * * *", zone = "Asia/Seoul")
+    @SchedulerLock(name = "leave_workStatusSync", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void updateDailyWorkStatus() {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
 
@@ -130,6 +139,7 @@ public class LeaveScheduler {
     }
 
     @Scheduled(cron = "0 10 0 * * *", zone = "Asia/Seoul")
+    @SchedulerLock(name = "leave_dailyAttendanceNormalize", lockAtMostFor = "PT30M", lockAtLeastFor = "PT1M")
     public void normalizeTodayAttendanceStatus() {
         LocalDate today = LocalDate.now(ZoneId.of("Asia/Seoul"));
 

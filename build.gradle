@@ -93,6 +93,10 @@ dependencies {
     // Gmail SMTP
     implementation 'org.springframework.boot:spring-boot-starter-mail'
 
+    // 스케줄러 분산 락 (다중 서버 중복 실행 방지)
+    implementation 'net.javacrumbs.shedlock:shedlock-spring:7.11.0'
+    implementation 'net.javacrumbs.shedlock:shedlock-provider-jdbc-template:7.11.0'
+
 
     implementation 'com.openhtmltopdf:openhtmltopdf-pdfbox:1.0.10'
     implementation 'com.openhtmltopdf:openhtmltopdf-slf4j:1.0.10'

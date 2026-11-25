@@ -1610,3 +1610,14 @@ CREATE INDEX idx_chat_msg_conv_created
 -- 운영/감사(기간/회사별 조회)
 CREATE INDEX idx_chat_msg_company_created
     ON chat_message (company_id, created_at DESC);
+
+
+-- 스케줄러 분산 락 (ShedLock) - 서버 여러 대에서 같은 배치가 동시에 실행되지 않도록 함
+CREATE TABLE shedlock
+(
+    name       VARCHAR(64)  NOT NULL COMMENT '락 이름 (@SchedulerLock name)',
+    lock_until TIMESTAMP(3) NOT NULL COMMENT '락 만료 시각',
+    locked_at  TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) COMMENT '락 획득 시각',
+    locked_by  VARCHAR(255) NOT NULL COMMENT '락을 잡은 서버(hostname)',
+    PRIMARY KEY (name)
+) ENGINE = InnoDB;
