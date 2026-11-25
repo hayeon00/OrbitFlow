@@ -17,6 +17,9 @@ public final class AccrualSchedule {
     /** 입사 1년 미만 기간에 발생할 수 있는 월별 연차 건수 */
     public static final int MONTHLY_GRANT_COUNT = 11;
 
+    /** 정기 연차 평가 기간(직전 1년)을 나누는 1개월 구간 수 */
+    public static final int REGULAR_PERIOD_MONTHS = 12;
+
     private AccrualSchedule() {
     }
 
@@ -137,5 +140,58 @@ public final class AccrualSchedule {
     /** 정기 연차 사용 기한 */
     public static LocalDate regularExpirationDate(LocalDate grantDate) {
         return grantDate.plusYears(1).minusDays(1);
+    }
+
+    // ===== 출근율 80% 미만 직원의 월별 개근 연차 (입사 1주년 이후) =====
+
+    /**
+     * 정기 연차 평가 기간(직전 1년) 중 month번째 1개월 구간의 시작일.
+     *
+     * 입사일에서 개월 수를 더해 계산하므로 2월 29일 입사자도
+     * 12개 구간이 빈틈없이 평가 기간 전체를 덮는다.
+     * month=1 의 시작일은 regularPeriodStart와 같다.
+     */
+    public static LocalDate regularMonthStart(
+            LocalDate hireDate,
+            LocalDate grantDate,
+            int month
+    ) {
+        return hireDate.plusMonths(
+                regularMonthOffset(hireDate, grantDate, month)
+        );
+    }
+
+    /**
+     * month번째 1개월 구간의 마지막 날.
+     *
+     * month=12 의 마지막 날은 grantDate 전날이다.
+     */
+    public static LocalDate regularMonthEnd(
+            LocalDate hireDate,
+            LocalDate grantDate,
+            int month
+    ) {
+        return hireDate.plusMonths(
+                regularMonthOffset(hireDate, grantDate, month) + 1
+        ).minusDays(1);
+    }
+
+    private static long regularMonthOffset(
+            LocalDate hireDate,
+            LocalDate grantDate,
+            int month
+    ) {
+        if (!isRegularGrantDate(hireDate, grantDate)
+                || month < 1
+                || month > REGULAR_PERIOD_MONTHS) {
+
+            throw new IllegalArgumentException(
+                    "정기 연차 발생일 또는 평가 월이 올바르지 않습니다."
+            );
+        }
+
+        long previousYears = yearsOfService(hireDate, grantDate) - 1L;
+
+        return previousYears * REGULAR_PERIOD_MONTHS + (month - 1);
     }
 }

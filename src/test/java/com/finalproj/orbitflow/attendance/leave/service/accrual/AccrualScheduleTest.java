@@ -99,4 +99,66 @@ class AccrualScheduleTest {
         assertThrows(IllegalArgumentException.class,
                 () -> AccrualSchedule.monthlyGrantDate(hire, 12));
     }
+
+    @Test
+    void 출근율80퍼센트미만_월별개근_평가구간은_직전1년을_12개월로_빈틈없이_나눈다() {
+
+        LocalDate hire = LocalDate.of(2023, 1, 31);
+        LocalDate grantDate = LocalDate.of(2025, 1, 31);
+
+        assertEquals(
+                AccrualSchedule.regularPeriodStart(hire, grantDate),
+                AccrualSchedule.regularMonthStart(hire, grantDate, 1));
+
+        // 1월 31일 기준 1개월 구간: 2024-01-31 ~ 2024-02-28
+        assertEquals(
+                LocalDate.of(2024, 2, 28),
+                AccrualSchedule.regularMonthEnd(hire, grantDate, 1));
+
+        assertEquals(
+                grantDate.minusDays(1),
+                AccrualSchedule.regularMonthEnd(hire, grantDate, 12));
+
+        for (int month = 1; month < 12; month++) {
+            assertEquals(
+                    AccrualSchedule.regularMonthEnd(hire, grantDate, month)
+                            .plusDays(1),
+                    AccrualSchedule.regularMonthStart(
+                            hire, grantDate, month + 1));
+        }
+    }
+
+    @Test
+    void 출근율80퍼센트미만_월별개근_평가구간_2월29일_입사자() {
+
+        LocalDate hire = LocalDate.of(2024, 2, 29);
+        LocalDate grantDate = LocalDate.of(2028, 2, 29);
+
+        assertEquals(
+                LocalDate.of(2027, 2, 28),
+                AccrualSchedule.regularMonthStart(hire, grantDate, 1));
+
+        // 평가 기간 마지막 날(2028-02-28)까지 빠짐없이 포함
+        assertEquals(
+                LocalDate.of(2028, 2, 28),
+                AccrualSchedule.regularMonthEnd(hire, grantDate, 12));
+    }
+
+    @Test
+    void 출근율80퍼센트미만_월별개근_평가구간_잘못된_입력() {
+
+        LocalDate hire = LocalDate.of(2024, 3, 10);
+        LocalDate grantDate = LocalDate.of(2025, 3, 10);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> AccrualSchedule.regularMonthStart(hire, grantDate, 0));
+
+        assertThrows(IllegalArgumentException.class,
+                () -> AccrualSchedule.regularMonthEnd(hire, grantDate, 13));
+
+        // 기념일이 아닌 날
+        assertThrows(IllegalArgumentException.class,
+                () -> AccrualSchedule.regularMonthStart(
+                        hire, LocalDate.of(2025, 3, 11), 1));
+    }
 }

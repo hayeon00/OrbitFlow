@@ -9,6 +9,7 @@ import com.finalproj.orbitflow.approval.attendance.event.repository.AttendanceEv
 import com.finalproj.orbitflow.approval.attendance.record.repository.AttendanceRecordRepository;
 import com.finalproj.orbitflow.attendance.commute.repository.CommuteRepository;
 import com.finalproj.orbitflow.attendance.leave.entity.LeaveGrant;
+import com.finalproj.orbitflow.attendance.leave.enums.MonthlyAttendanceResult;
 import com.finalproj.orbitflow.attendance.leave.repository.LeaveBalanceRepository;
 import com.finalproj.orbitflow.attendance.leave.repository.LeaveGrantRepository;
 import com.finalproj.orbitflow.hr.company.entity.Company;
@@ -240,7 +241,7 @@ class RegularAnnualLeaveGrantTest {
     }
 
     @Test
-    void 출근율80퍼센트미만이면_정기연차를_지급하지않는다() {
+    void 출근율80퍼센트미만이고_개근한달이_없으면_연차를_지급하지않는다() {
 
         LocalDate hire = LocalDate.of(2024, 3, 10);
 
@@ -253,12 +254,216 @@ class RegularAnnualLeaveGrantTest {
                 0
         );
 
+        givenMonthlyResults();
+
+        leaveService.grantRegularAnnualLeave(
+                EMPLOYEE_ID,
+                GRANT_DATE
+        );
+
+        verify(monthlyAttendanceService, times(12))
+                .evaluate(
+                        eq(COMPANY_ID),
+                        eq(EMPLOYEE_ID),
+                        any(LocalDate.class),
+                        any(LocalDate.class)
+                );
+
+        verifyNotGranted();
+    }
+
+    @Test
+    void 출근율80퍼센트미만이면_개근한달수만큼_기념일에_일괄지급한다() {
+
+        LocalDate hire = LocalDate.of(2024, 3, 10);
+
+        givenActiveEmployee(hire);
+
+        givenAnnualAttendance(
+                hire,
+                200,
+                150,
+                0
+        );
+
+        // 1, 6, 12번째 달 개근
+        givenMonthlyResults(1, 6, 12);
+
+        leaveService.grantRegularAnnualLeave(
+                EMPLOYEE_ID,
+                GRANT_DATE
+        );
+
+        // 평가 구간: 2024-03-10 ~ 2024-04-09, ..., 2025-02-10 ~ 2025-03-09
+        verify(monthlyAttendanceService).evaluate(
+                COMPANY_ID,
+                EMPLOYEE_ID,
+                LocalDate.of(2024, 3, 10),
+                LocalDate.of(2024, 4, 9)
+        );
+
+        verify(monthlyAttendanceService).evaluate(
+                COMPANY_ID,
+                EMPLOYEE_ID,
+                LocalDate.of(2025, 2, 10),
+                LocalDate.of(2025, 3, 9)
+        );
+
+        verify(leaveGrantRepository).saveAndFlush(
+                argThat(grant ->
+                        grant != null
+                                && "ANNUAL_BELOW80_MONTHLY"
+                                .equals(grant.getGrantType())
+                                && GRANT_DATE.equals(grant.getGrantDate())
+                                && LocalDate.of(2026, 3, 9)
+                                .equals(grant.getExpirationDate())
+                                && grant.getGrantedDays()
+                                .compareTo(BigDecimal.valueOf(3)) == 0
+                )
+        );
+
+        verify(leaveBalanceRepository)
+                .addGrantedDaysAtomically(
+                        COMPANY_ID,
+                        EMPLOYEE_ID,
+                        GRANT_DATE.getYear(),
+                        BigDecimal.valueOf(3)
+                );
+    }
+
+    @Test
+    void 출근율80퍼센트미만_월별개근이_미확정이면_전체를_보류한다() {
+
+        LocalDate hire = LocalDate.of(2024, 3, 10);
+
+        givenActiveEmployee(hire);
+
+        givenAnnualAttendance(
+                hire,
+                200,
+                150,
+                0
+        );
+
+        when(monthlyAttendanceService.evaluate(
+                eq(COMPANY_ID),
+                eq(EMPLOYEE_ID),
+                any(LocalDate.class),
+                any(LocalDate.class)
+        )).thenReturn(
+                MonthlyAttendanceResult.PERFECT,
+                MonthlyAttendanceResult.UNDETERMINED
+        );
+
         leaveService.grantRegularAnnualLeave(
                 EMPLOYEE_ID,
                 GRANT_DATE
         );
 
         verifyNotGranted();
+    }
+
+    @Test
+    void 출근율80퍼센트미만_월별개근연차가_이미_부여되었다면_재평가하지않는다() {
+
+        LocalDate hire = LocalDate.of(2024, 3, 10);
+
+        givenActiveEmployee(hire);
+
+        givenAnnualAttendance(
+                hire,
+                200,
+                150,
+                0
+        );
+
+        givenBelow80MonthlyLeaveGranted();
+
+        leaveService.grantRegularAnnualLeave(
+                EMPLOYEE_ID,
+                GRANT_DATE
+        );
+
+        verify(monthlyAttendanceService, never())
+                .evaluate(
+                        anyLong(),
+                        anyLong(),
+                        any(LocalDate.class),
+                        any(LocalDate.class)
+                );
+
+        verifyNotGranted();
+    }
+
+    @Test
+    void 월별개근연차_지급후_근태정정으로_80퍼센트이상이되어도_정기연차를_지급하지않는다() {
+
+        LocalDate hire = LocalDate.of(2024, 3, 10);
+
+        givenActiveEmployee(hire);
+
+        givenAnnualAttendance(
+                hire,
+                200,
+                160,
+                0
+        );
+
+        givenBelow80MonthlyLeaveGranted();
+
+        leaveService.grantRegularAnnualLeave(
+                EMPLOYEE_ID,
+                GRANT_DATE
+        );
+
+        verifyNotGranted();
+    }
+
+    /**
+     * 직전 1년 12개 구간의 개근 판정 결과를 순서대로 설정한다.
+     * perfectMonths에 없는 달은 NOT_PERFECT.
+     */
+    private void givenMonthlyResults(int... perfectMonths) {
+
+        java.util.Set<Integer> perfect = new java.util.HashSet<>();
+        for (int month : perfectMonths) {
+            perfect.add(month);
+        }
+
+        MonthlyAttendanceResult[] results = new MonthlyAttendanceResult[12];
+        for (int month = 1; month <= 12; month++) {
+            results[month - 1] = perfect.contains(month)
+                    ? MonthlyAttendanceResult.PERFECT
+                    : MonthlyAttendanceResult.NOT_PERFECT;
+        }
+
+        when(monthlyAttendanceService.evaluate(
+                eq(COMPANY_ID),
+                eq(EMPLOYEE_ID),
+                any(LocalDate.class),
+                any(LocalDate.class)
+        )).thenReturn(
+                results[0],
+                java.util.Arrays.copyOfRange(results, 1, 12)
+        );
+    }
+
+    private void givenBelow80MonthlyLeaveGranted() {
+
+        // 정기 연차 중복 검사가 먼저 실행되므로 함께 설정한다.
+        when(leaveGrantRepository
+                .existsByEmployeeIdAndGrantTypeAndGrantDate(
+                        EMPLOYEE_ID,
+                        "ANNUAL_REGULAR",
+                        GRANT_DATE
+                )).thenReturn(false);
+
+        when(leaveGrantRepository
+                .existsByEmployeeIdAndGrantTypeAndGrantDate(
+                        EMPLOYEE_ID,
+                        "ANNUAL_BELOW80_MONTHLY",
+                        GRANT_DATE
+                )).thenReturn(true);
     }
 
     @Test
