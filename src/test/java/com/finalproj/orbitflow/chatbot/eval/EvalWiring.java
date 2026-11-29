@@ -31,6 +31,7 @@ final class EvalWiring {
                                              EmbeddingStore<TextSegment> store,
                                              ChromaVectorService vectorService) {
         return new ManualUploadService(manualRepository, categoryRepository, employeeRepository,
-                manualRepository, fileService, embeddingModel, store, vectorService);
+                manualRepository, fileService, embeddingModel, store, vectorService,
+                org.mockito.Mockito.mock(com.finalproj.orbitflow.chatbot.manual.repository.ManualChunkRepository.class));
     }
 }

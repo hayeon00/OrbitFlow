@@ -22,10 +22,4 @@ public interface LeaveGrantRepository extends JpaRepository<LeaveGrant, Long> {
 
     boolean existsByEmployeeIdAndGrantTypeAndGrantDate(Long employeeId, String grantType, LocalDate grantDate);
 
-    List<LeaveGrant> findByExpirationDateBeforeAndIsExpiredFalse(LocalDate today);
-
-    @Query("SELECT COUNT(lg) > 0 FROM LeaveGrant lg WHERE lg.employeeId = :empId " +
-            "AND lg.grantType LIKE 'ANNUAL_%' " +
-            "AND FUNCTION('YEAR', lg.grantDate) = :year")
-    boolean existsAnnualLeaveForYear(@Param("empId") Long empId, @Param("year") int year);
 }

@@ -9,6 +9,7 @@ import com.finalproj.orbitflow.chatbot.chatbot.dto.ChatMessageResponseDto;
 import com.finalproj.orbitflow.chatbot.chatbot.entity.ChatConversation;
 import com.finalproj.orbitflow.chatbot.chatbot.entity.ChatMessage;
 import com.finalproj.orbitflow.chatbot.chatbot.repository.ChatConversationRepository;
+import com.finalproj.orbitflow.chatbot.chatbot.search.HybridRetrieval;
 import com.finalproj.orbitflow.chatbot.chatbot.repository.ChatMessageRepository;
 import com.finalproj.orbitflow.chatbot.manual.entity.ManualMetadata;
 import com.finalproj.orbitflow.chatbot.manualcategory.entity.ManualCategory;
@@ -62,6 +63,9 @@ public class ChatService {
     private final com.finalproj.orbitflow.chatbot.manual.repository.ManualRepository manualRepository;
 
     private final ObjectMapper objectMapper;
+
+    // === 검색 방식 스위치 (chatbot.retrieval.mode: vector | hybrid) ===
+    private final HybridRetrieval hybridRetrieval;
 
     static final String NO_RESULT =
             "해당 내용은 현재 활성 매뉴얼에서 확인되지 않습니다.";
@@ -298,8 +302,18 @@ public class ChatService {
                 })
                 .toList();
 
+        // 4-1. hybrid 모드면 활성 파일 청크에 대한 BM25 상위 50개와 RRF 로 합친다 (vector 모드면 그대로)
+        HybridRetrieval.Outcome retrieval =
+                hybridRetrieval.apply(companyId, activeByFileId.keySet(), question, activeMatches, SEARCH_CANDIDATES);
+
         List<EmbeddingMatch<TextSegment>> selected =
-                ManualContextBuilder.selectTopDistinct(activeMatches, CONTEXT_TOP_K);
+                ManualContextBuilder.selectTopDistinct(retrieval.matches(), CONTEXT_TOP_K);
+
+        if (retrieval.mode() == HybridRetrieval.Mode.HYBRID) {
+            log.info("[RAG_HYBRID] companyId={}, categoryId={}, keywordMs={}, keywordHits={}, fallback={}, selected={}",
+                    companyId, categoryId, retrieval.keywordMs(), retrieval.keywordHits(), retrieval.fallback(),
+                    retrieval.sourceSummary(selected));
+        }
 
         if (selected.isEmpty()) {
             log.info("[RAG_PERFORMANCE] embedding={}ms, manual={}ms, search={}ms, llm=0ms, total={}ms, activeMatches=0",

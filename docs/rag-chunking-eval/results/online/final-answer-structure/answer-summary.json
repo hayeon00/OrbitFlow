@@ -1,0 +1,93 @@
+{
+  "environment" : {
+    "label" : "final-answer-structure",
+    "startedAt" : "2026-11-29T06:10:24.511333Z",
+    "vectorStore" : "chroma http://localhost:18000",
+    "embeddingModel" : "text-embedding-3-small",
+    "llm" : "gpt-4o-mini temperature 0.0 (ChatbotConfig 동일)",
+    "manualSha256" : "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+    "datasetVersion" : "1.0",
+    "javaVersion" : "17.0.12",
+    "os" : "Mac OS X 13.7.8",
+    "parseMs" : 8,
+    "boundaryQuestionsOnBaseline" : [ "Q16", "Q37", "Q39", "Q40", "Q41", "Q46", "Q52" ],
+    "finishedAt" : "2026-11-29T06:13:23.182471Z"
+  },
+  "configs" : [ {
+    "config" : "structure_s500_o100",
+    "repeats" : 1,
+    "all" : {
+      "nAnswerable" : 58,
+      "nUnanswerable" : 9,
+      "accuracy(PASS)" : 0.931,
+      "partial" : 0.0517,
+      "fail" : 0.0172,
+      "keyFactMissingRate" : 0.0421,
+      "falseRefusalRate" : 0.0172,
+      "groundedCorrectRate" : 0.8947,
+      "evidenceInContextRate" : 0.8793,
+      "citationRate" : 0.6724,
+      "hallucinationRate" : 0.0299,
+      "correctRefusalRate" : 0.7778
+    },
+    "dev" : {
+      "nAnswerable" : 31,
+      "nUnanswerable" : 4,
+      "accuracy(PASS)" : 0.9032,
+      "partial" : 0.0645,
+      "fail" : 0.0323,
+      "keyFactMissingRate" : 0.0577,
+      "falseRefusalRate" : 0.0323,
+      "groundedCorrectRate" : 0.9,
+      "evidenceInContextRate" : 0.871,
+      "citationRate" : 0.7097,
+      "hallucinationRate" : 0.0286,
+      "correctRefusalRate" : 0.75
+    },
+    "test" : {
+      "nAnswerable" : 27,
+      "nUnanswerable" : 5,
+      "accuracy(PASS)" : 0.963,
+      "partial" : 0.037,
+      "fail" : 0.0,
+      "keyFactMissingRate" : 0.0233,
+      "falseRefusalRate" : 0.0,
+      "groundedCorrectRate" : 0.8889,
+      "evidenceInContextRate" : 0.8889,
+      "citationRate" : 0.6296,
+      "hallucinationRate" : 0.0313,
+      "correctRefusalRate" : 0.8
+    },
+    "boundary" : {
+      "nAnswerable" : 7,
+      "nUnanswerable" : 0,
+      "accuracy(PASS)" : 1.0,
+      "partial" : 0.0,
+      "fail" : 0.0,
+      "keyFactMissingRate" : 0.0,
+      "falseRefusalRate" : 0.0,
+      "groundedCorrectRate" : 0.7143,
+      "evidenceInContextRate" : 0.7143,
+      "citationRate" : 0.5714,
+      "hallucinationRate" : 0.0
+    },
+    "latencyMs" : {
+      "coldFirstQuestionMs" : 7703,
+      "warmN" : 66,
+      "totalMean" : 2508.2879,
+      "totalMedian" : 2450,
+      "totalP95" : 3715,
+      "embeddingMedian" : 177,
+      "searchMedian" : 292,
+      "searchP95" : 376,
+      "llmMedian" : 1763,
+      "llmP95" : 3236
+    },
+    "llmCalls" : 67,
+    "inputTokensTotal" : 203600,
+    "outputTokensTotal" : 3990,
+    "inputTokensMean" : 3038.806,
+    "indexMs" : 1585,
+    "indexPath" : "direct index with production metadata"
+  } ]
+}

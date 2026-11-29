@@ -1,0 +1,78 @@
+{
+  "configs" : [ {
+    "config" : "recursive_s500_o100",
+    "repeats" : 3,
+    "all" : {
+      "nAnswerable" : 255,
+      "nUnanswerable" : 24,
+      "accuracy(PASS)" : 0.851,
+      "partial" : 0.0118,
+      "fail" : 0.1373,
+      "keyFactMissingRate" : 0.1209,
+      "falseRefusalRate" : 0.0471,
+      "groundedCorrectRate" : 0.9455,
+      "evidenceInContextRate" : 0.8706,
+      "citationRate" : 0.7059,
+      "hallucinationRate" : 0.0215,
+      "correctRefusalRate" : 0.75
+    },
+    "dev" : {
+      "nAnswerable" : 0,
+      "nUnanswerable" : 0,
+      "hallucinationRate" : 0.0
+    },
+    "test" : {
+      "nAnswerable" : 0,
+      "nUnanswerable" : 0,
+      "hallucinationRate" : 0.0
+    },
+    "boundary" : {
+      "nAnswerable" : 9,
+      "nUnanswerable" : 0,
+      "accuracy(PASS)" : 1.0,
+      "partial" : 0.0,
+      "fail" : 0.0,
+      "keyFactMissingRate" : 0.0,
+      "falseRefusalRate" : 0.0,
+      "groundedCorrectRate" : 1.0,
+      "evidenceInContextRate" : 1.0,
+      "citationRate" : 0.8889,
+      "hallucinationRate" : 0.0
+    },
+    "latencyMs" : {
+      "coldFirstQuestionMs" : 6901,
+      "warmN" : 278,
+      "totalMean" : 2236.3597,
+      "totalMedian" : 2147,
+      "totalP95" : 3379,
+      "embeddingMedian" : 288,
+      "searchMedian" : 273,
+      "searchP95" : 385,
+      "llmMedian" : 1514,
+      "llmP95" : 2731
+    },
+    "llmCalls" : 279,
+    "inputTokensTotal" : 991788,
+    "outputTokensTotal" : 13161,
+    "inputTokensMean" : 3554.7957,
+    "verdictStableRatio" : 0.9892,
+    "indexMs" : 6719,
+    "indexPath" : "ManualUploadService.uploadAndIndexingManual"
+  } ],
+  "environment" : {
+    "label" : "test2-answer-vector",
+    "startedAt" : "2026-11-29T09:12:45.972513Z",
+    "vectorStore" : "chroma http://localhost:18000",
+    "embeddingModel" : "text-embedding-3-small",
+    "llm" : "gpt-4o-mini temperature 0.0 (ChatbotConfig 동일)",
+    "manualSha256" : "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+    "datasetVersion" : "1.1-test2",
+    "dataset" : "dataset/questions-test2.json",
+    "javaVersion" : "17.0.12",
+    "os" : "Mac OS X 13.7.8",
+    "parseMs" : 13,
+    "boundaryQuestionsOnBaseline" : [ "T002", "T024", "T049" ],
+    "retriever" : "vector",
+    "finishedAt" : "2026-11-29T09:23:24.529140Z"
+  }
+}

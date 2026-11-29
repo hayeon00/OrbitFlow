@@ -1,0 +1,10 @@
+{
+  "productionChunkCount" : 94,
+  "identicalToDirectRecursive500_100" : true,
+  "sampleMetadata" : {
+    "index" : "0",
+    "company_id" : "1",
+    "category_id" : "10",
+    "file_id" : "1001"
+  }
+}

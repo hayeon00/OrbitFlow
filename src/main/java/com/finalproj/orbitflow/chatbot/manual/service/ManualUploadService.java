@@ -1,7 +1,9 @@
 package com.finalproj.orbitflow.chatbot.manual.service;
 
 import com.finalproj.orbitflow.chatbot.chorma.service.ChromaVectorService;
+import com.finalproj.orbitflow.chatbot.manual.entity.ManualChunk;
 import com.finalproj.orbitflow.chatbot.manual.entity.ManualMetadata;
+import com.finalproj.orbitflow.chatbot.manual.repository.ManualChunkRepository;
 import com.finalproj.orbitflow.chatbot.manual.repository.ManualRepository;
 import com.finalproj.orbitflow.chatbot.manualcategory.entity.ManualCategory;
 import com.finalproj.orbitflow.chatbot.manualcategory.repository.ManualCategoryRepository;
@@ -13,20 +15,11 @@ import com.finalproj.orbitflow.global.exception.InvalidRequestException;
 import com.finalproj.orbitflow.global.exception.NotFoundException;
 import com.finalproj.orbitflow.hr.employee.entity.Employee;
 import com.finalproj.orbitflow.hr.employee.repository.EmployeeRepository;
-import dev.langchain4j.data.document.BlankDocumentException;
-import dev.langchain4j.data.document.Document;
-import dev.langchain4j.data.document.DocumentParser;
-import dev.langchain4j.data.document.DocumentSplitter;
-import dev.langchain4j.data.document.parser.apache.pdfbox.ApachePdfBoxDocumentParser;
-import dev.langchain4j.data.document.parser.TextDocumentParser;
-import dev.langchain4j.data.document.splitter.DocumentSplitters;
 import dev.langchain4j.data.segment.TextSegment;
 import dev.langchain4j.model.embedding.EmbeddingModel;
 import dev.langchain4j.store.embedding.EmbeddingStore;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.apache.poi.hwpf.HWPFDocument;
-import org.apache.poi.hwpf.extractor.WordExtractor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -62,6 +55,7 @@ public class ManualUploadService {
     private final EmbeddingModel embeddingModel;
     private final EmbeddingStore<TextSegment> embeddingStore;
     private final ChromaVectorService chromaVectorService;
+    private final ManualChunkRepository manualChunkRepository;
 
     private static final String STATUS_DELETE = "DELETE";
 
@@ -115,9 +109,7 @@ public class ManualUploadService {
         }
 
         String fileExtension = extractExtension(originalFileName);
-        List<String> allowedExtensions = List.of(".txt", ".pdf", ".doc");
-
-        if (!allowedExtensions.contains(fileExtension)) {
+        if (!ManualDocumentProcessor.ALLOWED_EXTENSIONS.contains(fileExtension)) {
             throw new InvalidRequestException("TXT, PDF, DOC 파일만 업로드 가능합니다.");
         }
 
@@ -153,7 +145,43 @@ public class ManualUploadService {
             throw new InvalidRequestException("매뉴얼 학습(임베딩) 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
         }
 
-        saveManualMetadata(file, category, employee, savedFile);
+        // 5) 메타데이터 + 키워드 검색용 청크 원문을 같은 트랜잭션으로 저장
+        // 둘 중 하나라도 실패하면 함께 롤백되고, 이미 저장한 벡터와 원본 파일은 정리한다.
+        try {
+            saveManualMetadata(file, category, employee, savedFile);
+            saveChunks(segments, companyId, category, savedFile);
+        } catch (RuntimeException e) {
+            log.error("[MANUAL_METADATA_SAVE_FAILED] companyId={}, fileId={}", companyId, savedFile.getId(), e);
+            try {
+                chromaVectorService.deleteByFileId(companyId, savedFile.getId().toString());
+            } catch (Exception cleanupError) {
+                log.error("[MANUAL_INDEXING_CLEANUP_FAILED] companyId={}, fileId={}",
+                        companyId, savedFile.getId(), cleanupError);
+            }
+            fileService.deleteObject(savedFile.getObjectKey());
+            throw new InvalidRequestException("매뉴얼 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+        }
+    }
+
+    /**
+     * Chroma 에 저장한 청크와 같은 원문을 키워드 검색용으로 저장한다.
+     * chunk_index 는 분할기가 넣은 index 메타데이터(= Chroma 메타데이터 index)를 그대로 쓴다.
+     */
+    private void saveChunks(List<TextSegment> segments, Long companyId, ManualCategory category, File savedFile) {
+        List<ManualChunk> chunks = segments.stream()
+                .map(segment -> ManualChunk.builder()
+                        .companyId(companyId)
+                        .categoryId(category.getId())
+                        .fileId(savedFile.getId())
+                        .chunkIndex(chunkIndex(segment))
+                        .content(segment.text())
+                        .build())
+                .toList();
+        manualChunkRepository.saveAll(chunks);
+    }
+
+    static int chunkIndex(TextSegment segment) {
+        return ManualDocumentProcessor.chunkIndex(segment);
     }
 
     private File processFileStorage(MultipartFile file, Employee employee) throws IOException {
@@ -164,37 +192,7 @@ public class ManualUploadService {
     }
 
     private List<TextSegment> parseAndSplit(MultipartFile file, String fileExtension) throws IOException {
-        Document document;
-        try {
-            switch (fileExtension) {
-                case ".pdf":
-                    DocumentParser pdfParser = new ApachePdfBoxDocumentParser();
-                    document = pdfParser.parse(file.getInputStream());
-                    break;
-
-                case ".txt":
-                    DocumentParser txtParser = new TextDocumentParser();
-                    document = txtParser.parse(file.getInputStream());
-                    break;
-
-                case ".doc":
-                    String docText = extractTextFromDoc(file.getInputStream());
-                    if (docText == null || docText.isBlank()) {
-                        throw new BlankDocumentException();
-                    }
-                    document = new Document(docText);
-                    break;
-
-                default:
-                    throw new InvalidRequestException("지원하지 않는 파일 형식입니다.");
-            }
-        } catch (BlankDocumentException e) {
-            // 스캔 이미지 PDF 등 텍스트가 없는 문서: 빈 매뉴얼이 "성공"으로 등록되지 않도록 차단
-            throw new InvalidRequestException("문서에서 텍스트를 추출할 수 없습니다. 스캔 이미지가 아닌 텍스트 문서를 업로드해 주세요.");
-        }
-
-        DocumentSplitter splitter = DocumentSplitters.recursive(500, 100);
-        return splitter.split(document);
+        return ManualDocumentProcessor.parseAndSplit(file.getInputStream(), fileExtension);
     }
 
     private void indexSegments(List<TextSegment> segments, ManualCategory category, Employee employee, File savedFile) {
@@ -208,25 +206,7 @@ public class ManualUploadService {
     }
 
     private String extractExtension(String originalFileName) {
-        int dot = originalFileName.lastIndexOf('.');
-        if (dot < 0) {
-            throw new InvalidRequestException("TXT, PDF, DOC 파일만 업로드 가능합니다.");
-        }
-        return originalFileName.substring(dot).toLowerCase();
-    }
-
-
-    private String extractTextFromDoc(InputStream inputStream) throws IOException {
-        try {
-            HWPFDocument document = new HWPFDocument(inputStream);
-            WordExtractor extractor = new WordExtractor(document);
-            String text = extractor.getText();
-            extractor.close();
-            document.close();
-            return text;
-        } catch (Exception e) {
-            throw new IOException("DOC 파일 파싱 중 오류가 발생했습니다: " + e.getMessage(), e);
-        }
+        return ManualDocumentProcessor.extractExtension(originalFileName);
     }
 
     private void saveManualMetadata(MultipartFile file, ManualCategory category, Employee employee, File savedFile) {
@@ -262,6 +242,8 @@ public class ManualUploadService {
         // 챗봇 검색은 활성 매뉴얼의 file_id 만 허용하므로 남은 벡터가 답변에 쓰이지 않고,
         // DELETE 상태는 재활성화가 차단된다(updateManualActive). 실패는 반드시 로그로 남겨 정리할 수 있게 한다.
         String fileId = manual.getFile().getId().toString();
+        // 키워드 검색용 청크 원문도 함께 지운다. 검색은 활성 매뉴얼만 대상으로 하므로 남더라도 답변에는 쓰이지 않는다.
+        manualChunkRepository.deleteByCompanyIdAndFileId(companyId, manual.getFile().getId());
         try {
             chromaVectorService.deleteByFileId(companyId, fileId);
         } catch (Exception e) {

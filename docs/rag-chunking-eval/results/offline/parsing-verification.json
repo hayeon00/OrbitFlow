@@ -1,0 +1,63 @@
+{
+  "formats" : {
+    "txt" : {
+      "file" : "docs/rag-chunking-eval/manual/formats/orbitflow-user-manual.txt",
+      "bytes" : 70467,
+      "sha256" : "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+      "parseMs" : 8,
+      "parsedChars" : 32333,
+      "controlCharsInsteadOfSpace" : 0,
+      "spaceChars" : 7313,
+      "lineCount" : 1234,
+      "headingsFound" : 1.0,
+      "listItemsFound" : 1.0,
+      "textLinesFound" : 1.0,
+      "tableRowsIntact" : 1.0,
+      "tableCellsFound" : 1.0,
+      "tableRowLineBreaksKept" : true,
+      "sampleHead" : "# OrbitFlow 사용자 매뉴얼\n\n문서 버전: 1.0\n작성 기준: OrbitFlow 서비스 현행 기능\n대상 독자: OrbitFlow를 도입한 회사의 임직원, 관리자, 회사 관리자(대표 관리자)\n\n---\n\n## 0. 이 매뉴얼을 읽는 방법\n\n이 매뉴얼은 OrbitFlow의 기능을 업무 흐름 순서대로 설명합니다. 처음 사용하는 임직원은 1장(서비스 소개), 2장(로그인), 5장(출퇴근), 8장(휴가 신청), 10장(전자결재)을 먼저 읽는 것을 권장합니다. 관리자는 4장(관리자 설정과 권한), 6장(근태 관리), 10장의 결재 양식 관리, 13장(사내 매뉴얼 관리)을 함께 확인하세요.\n\n### 0.1 규칙 표기\n\nOrbitFlow의 규칙은 두 종류로 나뉩니다. 이 매뉴얼은 규칙마다 어느 쪽인지 표시합니다.\n\n"
+    },
+    "pdf" : {
+      "file" : "docs/rag-chunking-eval/manual/formats/orbitflow-user-manual.pdf",
+      "bytes" : 902000,
+      "sha256" : "d21b2fd6b2c1d93f1d9280c1d4ff6a2d39608d6a420e8ccb003eef0a168d16e1",
+      "parseMs" : 2844,
+      "parsedChars" : 29576,
+      "controlCharsInsteadOfSpace" : 6014,
+      "spaceChars" : 256,
+      "lineCount" : 1003,
+      "headingsFound" : 1.0,
+      "listItemsFound" : 1.0,
+      "textLinesFound" : 1.0,
+      "tableRowsIntact" : 1.0,
+      "tableCellsFound" : 1.0,
+      "tableRowLineBreaksKept" : 0.1297,
+      "sampleHead" : "OrbitFlow\u0001사용자\u0001매뉴얼\n문서\u0001버전:\u00011.0\n작성\u0001기준:\u0001OrbitFlow\u0001서비스\u0001현행\u0001기능\n대상\u0001독자:\u0001OrbitFlow를\u0001도입한\u0001회사의\u0001임직원,\u0001관리자,\u0001회사\u0001관리자(대표\u0001관리자)\n0.\u0001이\u0001매뉴얼을\u0001읽는\u0001방법\n이\u0001매뉴얼은\u0001OrbitFlow의\u0001기능을\u0001업무\u0001흐름\u0001순서대로\u0001설명합니다.\u0001처음\u0001사용하는\u0001임직원은\u00011장(서비스\u0001소개),\u00012\n장(로그인),\u00015장(출퇴근),\u00018장(휴가\u0001신청),\u000110장(전자결재)을\u0001먼저\u0001읽는\u0001것을\u0001권장합니다.\u0001관리자는\u00014장(관리자\u0001설\n정과\u0001권한),\u00016장(근태\u0001관리),\u000110장의\u0001결재\u0001양식\u0001관리,\u000113장(사내\u0001매뉴얼\u0001관리)을\u0001함께\u0001확인하세요.\n0.1\u0001규칙\u0001표기\nOrbitFlow의\u0001규칙은\u0001두\u0001종류로\u0001나뉩니다.\u0001이\u0001매뉴얼은\u0001규칙마다\u0001어느\u0001쪽인지\u0001표시합니다.\n표기 의미 예시\n[회사\u0001설\n정]\n"
+    },
+    "doc" : {
+      "file" : "docs/rag-chunking-eval/manual/formats/orbitflow-user-manual.doc",
+      "bytes" : 158720,
+      "sha256" : "84f40c1c9456dc23885b702dc4e8ef8a2d5a7886c1d7e9ed8899a0de9d022d49",
+      "parseMs" : 651,
+      "parsedChars" : 29980,
+      "controlCharsInsteadOfSpace" : 0,
+      "spaceChars" : 5974,
+      "lineCount" : 792,
+      "headingsFound" : 1.0,
+      "listItemsFound" : 1.0,
+      "textLinesFound" : 1.0,
+      "tableRowsIntact" : 1.0,
+      "tableCellsFound" : 1.0,
+      "tableRowLineBreaksKept" : 0.1135,
+      "sampleHead" : "OrbitFlow 사용자 매뉴얼\n문서 버전: 1.0\n작성 기준: OrbitFlow 서비스 현행 기능\n대상 독자: OrbitFlow를 도입한 회사의 임직원, 관리자, 회사 관리자(대표 관리자)\n\n0. 이 매뉴얼을 읽는 방법\n이 매뉴얼은 OrbitFlow의 기능을 업무 흐름 순서대로 설명합니다. 처음 사용하는 임직원은 1장(서비스 소개), 2장(로그인), 5장(출퇴근), 8장(휴가 신청), 10장(전자결재)을 먼저 읽는 것을 권장합니다. 관리자는 4장(관리자 설정과 권한), 6장(근태 관리), 10장의 결재 양식 관리, 13장(사내 매뉴얼 관리)을 함께 확인하세요.\n0.1 규칙 표기\nOrbitFlow의 규칙은 두 종류로 나뉩니다. 이 매뉴얼은 규칙마다 어느 쪽인지 표시합니다.\n표기\t의미\t예시\n[회사 설정]\t회사"
+    }
+  },
+  "manual" : {
+    "file" : "docs/rag-chunking-eval/manual/orbitflow-user-manual.md",
+    "sha256" : "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+    "uploadFile" : "docs/rag-chunking-eval/manual/formats/orbitflow-user-manual.txt",
+    "uploadFileSha256" : "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+    "chars" : 32333,
+    "lines" : 1235
+  }
+}

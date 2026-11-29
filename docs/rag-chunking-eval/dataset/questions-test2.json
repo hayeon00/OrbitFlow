@@ -1,0 +1,2683 @@
+{
+ "version": "1.1-test2",
+ "manual": "docs/rag-chunking-eval/manual/orbitflow-user-manual.md",
+ "manualSha256": "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+ "createdBeforeAnyRun": true,
+ "createdAt": "2026-11-29",
+ "notes": "하이브리드 검색 추가 검증용 test 질문(split=test2). 기존 questions.json과 겹치지 않게, 어떤 검색·답변 결과도 보기 전에 매뉴얼 원문만 보고 작성했다. 판정 규칙(EvalDataset.judge)과 필드 의미는 v1.0과 같다. 기존 67문항의 판정 오류 경험을 반영해 필수 표현 그룹에 같은 뜻의 다른 표현을 함께 넣었다.",
+ "refusalSentence": "해당 내용은 현재 활성 매뉴얼에서 확인되지 않습니다.",
+ "questions": [
+  {
+   "id": "T001",
+   "split": "test2",
+   "feature": "회사 가입",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "이미 다른 회사가 쓰는 회사명으로도 가입할 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "아니요. 이미 사용 중인 회사명은 등록할 수 없습니다.",
+   "keyFacts": [
+    "등록할 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "2.1",
+     "quote": "이미 사용 중인 회사명은 등록할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "등록할 수 없",
+     "가입할 수 없",
+     "사용할 수 없",
+     "불가"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T002",
+   "split": "test2",
+   "feature": "회사 가입",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "휴업 중인 사업자번호로도 회사 가입이 되나요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 사업자 상태를 외부 조회로 검증하며 계속사업자만 가입할 수 있습니다.",
+   "keyFacts": [
+    "계속사업자"
+   ],
+   "evidence": [
+    {
+     "section": "2.1",
+     "quote": "사업자번호는 외부 사업자 상태 조회로 검증합니다. 계속사업자만"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "계속사업자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T003",
+   "split": "test2",
+   "feature": "회사 가입",
+   "type": "TABLE_LIST",
+   "difficulty": "medium",
+   "question": "회사 가입하면 조직은 어떻게 기본으로 만들어져요?",
+   "answerable": true,
+   "expectedAnswer": "회사(최상위 조직) 아래에 기본생성본부 → 기본생성부 → 기본생성팀이 한 줄로 만들어집니다.",
+   "keyFacts": [
+    "기본생성본부",
+    "기본생성팀"
+   ],
+   "evidence": [
+    {
+     "section": "2.1",
+     "quote": "회사(최상위 조직) 아래에 기본생성본부 → 기본생성부 → 기본생성팀이 한 줄로 만들어집니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "기본생성본부"
+    ],
+    [
+     "기본생성팀"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T004",
+   "split": "test2",
+   "feature": "회사 가입",
+   "type": "TABLE_LIST",
+   "difficulty": "easy",
+   "question": "가입하면 기본으로 생기는 직책에는 뭐가 있어요?",
+   "answerable": true,
+   "expectedAnswer": "사장, 본부장, 부장, 팀장, 팀원입니다.",
+   "keyFacts": [
+    "본부장",
+    "팀원"
+   ],
+   "evidence": [
+    {
+     "section": "2.1",
+     "quote": "| 직책 | 사장, 본부장, 부장, 팀장, 팀원 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "본부장"
+    ],
+    [
+     "팀원"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T005",
+   "split": "test2",
+   "feature": "회사 가입",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "회사 가입 직후 기본 출퇴근 시간은 몇 시부터 몇 시예요?",
+   "answerable": true,
+   "expectedAnswer": "출근 09:00, 퇴근 18:00입니다(점심 12:00~13:00).",
+   "keyFacts": [
+    "09:00",
+    "18:00"
+   ],
+   "evidence": [
+    {
+     "section": "2.1",
+     "quote": "| 기본 근태 규칙 | 출근 09:00, 퇴근 18:00, 점심 12:00~13:00(휴게 60분) |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "09:00",
+     "9시"
+    ],
+    [
+     "18:00",
+     "18시",
+     "6시"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T006",
+   "split": "test2",
+   "feature": "로그인",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "정지된 계정으로 로그인할 수 있나요?",
+   "answerable": true,
+   "expectedAnswer": "아니요. 계정 상태가 재직이 아니면(임시, 정지, 퇴사) 로그인할 수 없습니다.",
+   "keyFacts": [
+    "로그인할 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "2.2",
+     "quote": "계정 상태가 재직이 아니면(임시, 정지, 퇴사) 로그인할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "로그인할 수 없",
+     "로그인이 불가",
+     "로그인 불가",
+     "로그인되지 않",
+     "로그인이 되지 않"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T007",
+   "split": "test2",
+   "feature": "로그인",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "세션 만료 예정 안내는 만료 몇 분 전에 떠요?",
+   "answerable": true,
+   "expectedAnswer": "만료 1분 전에 표시됩니다.",
+   "keyFacts": [
+    "1분"
+   ],
+   "evidence": [
+    {
+     "section": "2.2",
+     "quote": "만료 1분 전에 \"세션 만료 예정\" 안내가 표시되며"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "1분"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T008",
+   "split": "test2",
+   "feature": "로그인",
+   "type": "PARAPHRASE",
+   "difficulty": "easy",
+   "question": "로그인할 때 아이디 또는 비밀번호가 올바르지 않다고 나와요.",
+   "answerable": true,
+   "expectedAnswer": "이메일 또는 비밀번호가 틀린 것입니다. 비밀번호를 잊었다면 비밀번호 찾기를 이용하세요.",
+   "keyFacts": [
+    "틀렸",
+    "비밀번호 찾기"
+   ],
+   "evidence": [
+    {
+     "section": "2.2",
+     "quote": "| 아이디 또는 비밀번호가 올바르지 않습니다. | 이메일 또는 비밀번호가 틀렸습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "틀렸",
+     "틀린",
+     "올바르지 않",
+     "잘못"
+    ],
+    [
+     "비밀번호 찾기"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T009",
+   "split": "test2",
+   "feature": "계정 활성화",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "이미 활성화한 직원한테 활성화 메일을 다시 보낼 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "보낼 수 없습니다. 이미 활성화된 계정에는 활성화 메일을 다시 보낼 수 없습니다.",
+   "keyFacts": [
+    "보낼 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "2.3",
+     "quote": "이미 활성화된 계정에는 활성화 메일을 다시 보낼 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "보낼 수 없",
+     "재전송할 수 없",
+     "발송할 수 없",
+     "불가"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T010",
+   "split": "test2",
+   "feature": "계정 활성화",
+   "type": "PARAPHRASE",
+   "difficulty": "medium",
+   "question": "활성화 링크를 눌렀더니 이미 사용된 토큰이라고 나와요.",
+   "answerable": true,
+   "expectedAnswer": "이미 사용한 링크입니다. 활성화가 끝났다면 바로 로그인하세요.",
+   "keyFacts": [
+    "이미 사용",
+    "로그인"
+   ],
+   "evidence": [
+    {
+     "section": "2.3",
+     "quote": "\"이미 사용된 토큰입니다.\": 이미 사용한 링크입니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "이미 사용",
+     "한 번만"
+    ],
+    [
+     "로그인"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T011",
+   "split": "test2",
+   "feature": "비밀번호",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "아직 임시 계정인데 비밀번호 찾기로 비밀번호를 만들 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 재직 상태 계정만 재설정할 수 있고, 임시 계정은 활성화 메일로 비밀번호를 설정해야 합니다.",
+   "keyFacts": [
+    "재직",
+    "활성화"
+   ],
+   "evidence": [
+    {
+     "section": "2.4",
+     "quote": "재직 상태인 계정만 비밀번호를 재설정할 수 있습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "재직"
+    ],
+    [
+     "활성화"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T012",
+   "split": "test2",
+   "feature": "조직도",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "조직도에서 구성원 정보를 누르면 어떤 항목이 보여요?",
+   "answerable": true,
+   "expectedAnswer": "조직, 직급, 직책, 근무상태, 사번, 고용형태, 입사일, 내선번호가 표시됩니다.",
+   "keyFacts": [
+    "사번",
+    "입사일",
+    "내선번호"
+   ],
+   "evidence": [
+    {
+     "section": "3.1",
+     "quote": "구성원 정보에 표시되는 항목: 조직, 직급, 직책, 근무상태, 사번, 고용형태, 입사일, 내선번호"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "사번"
+    ],
+    [
+     "입사일"
+    ],
+    [
+     "내선번호"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T013",
+   "split": "test2",
+   "feature": "조직도",
+   "type": "PARAPHRASE",
+   "difficulty": "medium",
+   "question": "방금 등록한 신입 직원은 근무상태가 뭐로 나와요?",
+   "answerable": true,
+   "expectedAnswer": "퇴근 상태에서 시작합니다.",
+   "keyFacts": [
+    "퇴근"
+   ],
+   "evidence": [
+    {
+     "section": "3.1",
+     "quote": "새로 등록된 계정과 전날 휴가·출장·외근이었던 사원도 퇴근 상태에서 시작합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "퇴근"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T014",
+   "split": "test2",
+   "feature": "조직 관리",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "조직명은 최대 몇 자까지 쓸 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "100자 이하입니다.",
+   "keyFacts": [
+    "100자"
+   ],
+   "evidence": [
+    {
+     "section": "3.3",
+     "quote": "조직명은 필수이며 100자 이하입니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "100자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T015",
+   "split": "test2",
+   "feature": "조직 관리",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "직책 이름은 몇 자까지 돼요?",
+   "answerable": true,
+   "expectedAnswer": "50자 이하입니다.",
+   "keyFacts": [
+    "50자"
+   ],
+   "evidence": [
+    {
+     "section": "3.3",
+     "quote": "직책명은 필수이며 50자 이하입니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "50자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T016",
+   "split": "test2",
+   "feature": "조직 관리",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "한 조직 카테고리에 책임자 직책을 두 개 만들 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 한 조직 카테고리에는 책임자(HEAD) 직책을 하나만 둘 수 있습니다.",
+   "keyFacts": [
+    "하나만"
+   ],
+   "evidence": [
+    {
+     "section": "3.3",
+     "quote": "한 조직 카테고리에는 책임자(HEAD) 직책을 하나만 둘 수 있습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "하나만",
+     "1개",
+     "한 개"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T017",
+   "split": "test2",
+   "feature": "조직 관리",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "easy",
+   "question": "회사 카테고리 이름을 바꾸고 싶은데 수정할 수 있나요?",
+   "answerable": true,
+   "expectedAnswer": "회사 카테고리는 시스템이 자동으로 만들며 수정할 수 없습니다.",
+   "keyFacts": [
+    "수정할 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "3.3",
+     "quote": "회사 카테고리는 시스템이 자동으로 만들며 수정할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "수정할 수 없",
+     "변경할 수 없",
+     "바꿀 수 없"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T018",
+   "split": "test2",
+   "feature": "조직 관리",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "비활성으로 바꾼 직급을 다른 직급의 상위 직급으로 지정할 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 자기 자신이나 비활성 직급은 상위 직급으로 지정할 수 없습니다.",
+   "keyFacts": [
+    "지정할 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "3.3",
+     "quote": "자기 자신이나 비활성 직급을 상위 직급으로 지정할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "지정할 수 없",
+     "설정할 수 없",
+     "불가"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T019",
+   "split": "test2",
+   "feature": "사원 관리",
+   "type": "TABLE_LIST",
+   "difficulty": "easy",
+   "question": "사원 등록할 때 고용 형태는 어떤 걸 고를 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "정규직, 비정규직, 계약직입니다.",
+   "keyFacts": [
+    "비정규직",
+    "계약직"
+   ],
+   "evidence": [
+    {
+     "section": "3.4",
+     "quote": "| 고용 형태 | 필수 | 정규직, 비정규직, 계약직 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "비정규직"
+    ],
+    [
+     "계약직"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T020",
+   "split": "test2",
+   "feature": "사원 관리",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "사원 정보에서 조직을 바꾸면 직책은 그대로 남아요?",
+   "answerable": true,
+   "expectedAnswer": "조직을 바꾸면 선택한 직책이 초기화됩니다.",
+   "keyFacts": [
+    "초기화"
+   ],
+   "evidence": [
+    {
+     "section": "3.4",
+     "quote": "조직을 바꾸면 선택한 직책이 초기화됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "초기화"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T021",
+   "split": "test2",
+   "feature": "사원 관리",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "easy",
+   "question": "두 직원한테 같은 내선번호를 줘도 돼요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 내선번호는 회사 안에서 중복될 수 없습니다.",
+   "keyFacts": [
+    "중복될 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "3.4",
+     "quote": "내선번호는 회사 안에서 중복될 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "중복될 수 없",
+     "중복 불가",
+     "중복할 수 없",
+     "중복되면 안",
+     "중복될 수 없습니다"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T022",
+   "split": "test2",
+   "feature": "사원 관리",
+   "type": "MULTI_PARAGRAPH",
+   "difficulty": "medium",
+   "question": "직원을 퇴사 처리하면 계정 정보는 어떻게 바뀌어요?",
+   "answerable": true,
+   "expectedAnswer": "로그인 이메일이 내부용 주소로, 비밀번호가 무작위 값으로 바뀌어 로그인할 수 없고, 연락처 정보가 삭제됩니다. 근무상태는 퇴근이 됩니다.",
+   "keyFacts": [
+    "로그인",
+    "연락처"
+   ],
+   "evidence": [
+    {
+     "section": "3.4",
+     "quote": "로그인 이메일이 내부용 주소로 바뀌고 비밀번호가 무작위 값으로 바뀌어 더 이상 로그인할 수 없습니다."
+    },
+    {
+     "section": "3.4",
+     "quote": "연락처 정보가 삭제됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "로그인"
+    ],
+    [
+     "연락처"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T023",
+   "split": "test2",
+   "feature": "사원 관리",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "사원 변경 이력 전체는 어디서 볼 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "관리자 > 감사 로그에서 봅니다.",
+   "keyFacts": [
+    "감사 로그"
+   ],
+   "evidence": [
+    {
+     "section": "3.4",
+     "quote": "전체 이력은 관리자 > 감사 로그에서 봅니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "감사 로그"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T024",
+   "split": "test2",
+   "feature": "사원 관리",
+   "type": "SIMILAR_FEATURE",
+   "difficulty": "medium",
+   "question": "직원 계정을 정지하는 거랑 퇴사 처리하는 건 뭐가 달라요?",
+   "answerable": true,
+   "expectedAnswer": "정지는 다시 재직으로 되돌릴 수 있지만, 퇴사는 변경할 수 없고 정보 수정도 할 수 없습니다.",
+   "keyFacts": [
+    "재직",
+    "변경 불가"
+   ],
+   "evidence": [
+    {
+     "section": "3.4",
+     "quote": "| 정지 | 재직, 퇴사 | 정지하면 근무상태가 퇴근으로 바뀌고 로그인할 수 없습니다. |"
+    },
+    {
+     "section": "3.4",
+     "quote": "| 퇴사 | 변경 불가 | 퇴사한 사원은 정보 수정과 상태 변경을 할 수 없습니다. |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "재직"
+    ],
+    [
+     "변경 불가",
+     "변경할 수 없",
+     "되돌릴 수 없",
+     "바꿀 수 없",
+     "수정과 상태 변경을 할 수 없"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T025",
+   "split": "test2",
+   "feature": "권한",
+   "type": "FALSE_PREMISE",
+   "difficulty": "medium",
+   "question": "관리자 권한이면 직원 사번도 바꿀 수 있죠?",
+   "answerable": true,
+   "expectedAnswer": "아니요. 사번 변경은 회사 관리자(대표 관리자)만 할 수 있습니다.",
+   "keyFacts": [
+    "회사 관리자"
+   ],
+   "evidence": [
+    {
+     "section": "4.2",
+     "quote": "| 사번 변경 | 불가 | 불가 | 가능 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "회사 관리자",
+     "대표 관리자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T026",
+   "split": "test2",
+   "feature": "권한",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "회의실 예약 승인은 관리자 화면 어느 메뉴에서 해요?",
+   "answerable": true,
+   "expectedAnswer": "관리자 > 예약 관리 > 예약 현황 관리에서 승인·반려합니다.",
+   "keyFacts": [
+    "예약 현황 관리"
+   ],
+   "evidence": [
+    {
+     "section": "4.1",
+     "quote": "| 예약 관리 | 예약 현황 관리 | 예약 승인·반려 |"
+    },
+    {
+     "section": "15.2",
+     "quote": "관리자는 관리자 > 예약 관리 > 예약 현황 관리에서 예약을 승인"
+    }
+   ],
+   "evidenceMode": "ANY",
+   "mustInclude": [
+    [
+     "예약 현황 관리"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T027",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "PROCEDURE",
+   "difficulty": "easy",
+   "question": "자리비움 눌렀다가 돌아오면 뭘 눌러야 해요?",
+   "answerable": true,
+   "expectedAnswer": "[자리비움 해제]를 누르면 근무 중으로 돌아갑니다.",
+   "keyFacts": [
+    "자리비움 해제"
+   ],
+   "evidence": [
+    {
+     "section": "5.4",
+     "quote": "돌아오면 [자리비움 해제]를 눌러 근무 중으로 돌아갑니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "자리비움 해제"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T028",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "easy",
+   "question": "출근 찍기 전에 자리비움을 먼저 누를 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 오늘 출근 기록이 있어야 자리비움을 시작할 수 있습니다.",
+   "keyFacts": [
+    "출근 후"
+   ],
+   "evidence": [
+    {
+     "section": "5.4",
+     "quote": "출근 전에는 \"출근 기록이 없습니다. 자리비움은 출근 후에 가능합니다.\" 안내가 표시됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "출근 후",
+     "출근 기록"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T029",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "PARAPHRASE",
+   "difficulty": "medium",
+   "question": "자리 비운 시간은 근무시간에서 빠지나요?",
+   "answerable": true,
+   "expectedAnswer": "빠지지 않습니다. 자리비움 시간은 출퇴근 시각이나 근무 시간 계산에 반영되지 않습니다.",
+   "keyFacts": [
+    "반영되지 않"
+   ],
+   "evidence": [
+    {
+     "section": "5.4",
+     "quote": "자리비움 시간은 출퇴근 시각이나 근무 시간 계산에 반영되지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "반영되지 않",
+     "빼지 않",
+     "빠지지 않",
+     "차감되지 않",
+     "반영하지 않"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T030",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "반차 쓰는 날에도 출퇴근 버튼을 눌러야 해요?",
+   "answerable": true,
+   "expectedAnswer": "네. 반차는 종일 휴가가 아니므로 반차 날에는 출퇴근 버튼을 사용합니다.",
+   "keyFacts": [
+    "종일 휴가가 아니"
+   ],
+   "evidence": [
+    {
+     "section": "5.6",
+     "quote": "반차는 종일 휴가가 아니므로 반차 날에는 출퇴근 버튼을 사용합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "종일 휴가가 아니",
+     "출퇴근 버튼을 사용",
+     "눌러야"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T031",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "출근을 안 찍은 날은 언제 결근으로 기록돼요?",
+   "answerable": true,
+   "expectedAnswer": "평일에 출근 기록이 없으면 다음 날 0시 직후 그날이 결근으로 자동 기록됩니다.",
+   "keyFacts": [
+    "다음 날",
+    "0시"
+   ],
+   "evidence": [
+    {
+     "section": "5.7",
+     "quote": "평일(월~금)에 출근 기록이 없으면 다음 날 0시 직후 그날이 결근으로 자동 기록됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "다음 날"
+    ],
+    [
+     "0시",
+     "자정"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T032",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "PARAPHRASE",
+   "difficulty": "medium",
+   "question": "퇴근 버튼을 깜빡하면 그날 근무시간은 어떻게 나와요?",
+   "answerable": true,
+   "expectedAnswer": "퇴근 기록이 없는 날은 근무 시간이 0으로 계산됩니다.",
+   "keyFacts": [
+    "0"
+   ],
+   "evidence": [
+    {
+     "section": "5.8",
+     "quote": "퇴근 기록이 없는 날은 근무 시간이 0으로 계산됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "0"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T033",
+   "split": "test2",
+   "feature": "출퇴근",
+   "type": "BOUNDARY",
+   "difficulty": "hard",
+   "question": "출근하려는데 같은 날짜에 승인된 반차 기록이 중복됐다는 오류가 나요.",
+   "answerable": true,
+   "expectedAnswer": "같은 날 오전반차와 오후반차가 모두 승인된 경우입니다. 관리자에게 문의하세요.",
+   "keyFacts": [
+    "오전반차",
+    "오후반차"
+   ],
+   "evidence": [
+    {
+     "section": "5.9",
+     "quote": "| 같은 날짜에 승인된 반차 기록이 중복되어 출퇴근 기준을 결정할 수 없습니다. | 같은 날 오전반차와 오후반차가 모두 승인된 경우입니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "오전반차"
+    ],
+    [
+     "오후반차"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T034",
+   "split": "test2",
+   "feature": "근태 현황",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "월별 근태 현황 맨 위 요약에는 뭐가 나와요?",
+   "answerable": true,
+   "expectedAnswer": "총 근무 시간(누적), 지각 횟수, 결근 일수가 나옵니다.",
+   "keyFacts": [
+    "지각",
+    "결근"
+   ],
+   "evidence": [
+    {
+     "section": "6.1",
+     "quote": "요약: 총 근무 시간(누적), 지각 횟수, 결근 일수"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "지각"
+    ],
+    [
+     "결근"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T035",
+   "split": "test2",
+   "feature": "근태 현황",
+   "type": "TABLE_LIST",
+   "difficulty": "medium",
+   "question": "매일 밤 시스템이 자동으로 처리하는 근태 작업에는 뭐가 있어요?",
+   "answerable": true,
+   "expectedAnswer": "전날 출근 기록 없는 사원 결근 기록, 근무상태 변경, 근태 기록 반영, 월별 연차 평가, 정기 연차 평가를 순서대로 처리합니다.",
+   "keyFacts": [
+    "결근",
+    "연차"
+   ],
+   "evidence": [
+    {
+     "section": "6.2",
+     "quote": "| 1 | 전날 평일의 출근 기록이 없는 재직 사원을 결근으로 기록합니다. |"
+    },
+    {
+     "section": "6.2",
+     "quote": "| 4 | 입사 1년 미만 사원의 월별 연차를 평가합니다(7.2). |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "결근"
+    ],
+    [
+     "연차"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T036",
+   "split": "test2",
+   "feature": "근태 관리",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "관리자 근태 대시보드 금일 요약에는 뭐가 표시돼요?",
+   "answerable": true,
+   "expectedAnswer": "전체 직원, 출근 완료, 금일 지각, 결근/미출근, 기타 현황(휴가, 외근, 출장)이 표시됩니다.",
+   "keyFacts": [
+    "출근 완료",
+    "지각"
+   ],
+   "evidence": [
+    {
+     "section": "6.3",
+     "quote": "금일 요약 현황: 전체 직원, 출근 완료, 금일 지각, 결근/미출근, 기타 현황(휴가, 외근, 출장)"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "출근 완료"
+    ],
+    [
+     "지각"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T037",
+   "split": "test2",
+   "feature": "근태 관리",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "근태 정정으로 상태를 바꾸면 출근 시각도 같이 바뀌어요?",
+   "answerable": true,
+   "expectedAnswer": "바뀌지 않습니다. 출근·퇴근 시각은 정정 화면에서 바꾸지 않으며 기존 값이 유지됩니다.",
+   "keyFacts": [
+    "유지"
+   ],
+   "evidence": [
+    {
+     "section": "6.3",
+     "quote": "출근·퇴근 시각은 이 화면에서 바꾸지 않으며 기존 값이 유지됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "유지",
+     "바뀌지 않",
+     "변경되지 않",
+     "바꾸지 않"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T038",
+   "split": "test2",
+   "feature": "근태 관리",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "관리자가 내 근태를 정정하면 나한테 알려줘요?",
+   "answerable": true,
+   "expectedAnswer": "네. 정정된 상태와 사유가 알림으로 발송됩니다.",
+   "keyFacts": [
+    "알림"
+   ],
+   "evidence": [
+    {
+     "section": "6.3",
+     "quote": "형식의 알림이 사유와 함께 발송됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "알림"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T039",
+   "split": "test2",
+   "feature": "근태 규칙",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "기본 휴게시간은 몇 분까지 설정할 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "0~480분입니다.",
+   "keyFacts": [
+    "480"
+   ],
+   "evidence": [
+    {
+     "section": "6.4.1",
+     "quote": "휴게시간은 0~480분이어야 하고"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "480"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T040",
+   "split": "test2",
+   "feature": "근태 규칙",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "점심 시작 시간만 넣고 종료 시간은 비워 둬도 저장돼요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 점심 시작·종료시간은 둘 다 입력하거나 둘 다 비워야 합니다.",
+   "keyFacts": [
+    "둘 다"
+   ],
+   "evidence": [
+    {
+     "section": "6.4.1",
+     "quote": "점심 시작·종료시간은 둘 다 입력하거나 둘 다 비워야 합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "둘 다"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T041",
+   "split": "test2",
+   "feature": "근태 규칙",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "오전반차 후 출근시간을 12시 30분으로 하고 싶은데 점심시간이 12시~1시예요. 가능해요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 반차 시간은 점심 휴게시간 내부의 시각으로 설정할 수 없습니다.",
+   "keyFacts": [
+    "설정할 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "6.4.2",
+     "quote": "점심 휴게시간 내부의 시각으로는 설정할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "설정할 수 없",
+     "지정할 수 없",
+     "불가",
+     "할 수 없"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T042",
+   "split": "test2",
+   "feature": "근태 규칙",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "한 직원한테 기간이 겹치는 예외 규칙을 두 개 등록할 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 한 사원에게 적용 기간이 겹치는 예외 규칙을 두 개 이상 둘 수 없습니다.",
+   "keyFacts": [
+    "둘 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "6.4.3",
+     "quote": "한 사원에게 적용 기간이 겹치는 예외 규칙을 두 개 이상 둘 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "둘 수 없",
+     "등록할 수 없",
+     "만들 수 없",
+     "불가",
+     "적용할 수 없"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T043",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "NUMERIC",
+   "difficulty": "medium",
+   "question": "3월 15일에 입사하면 첫 월별 연차는 언제 생겨요?",
+   "answerable": true,
+   "expectedAnswer": "4월 15일에 1일이 발생합니다(평가 기간 3월 15일~4월 14일 개근 시).",
+   "keyFacts": [
+    "4월 15일"
+   ],
+   "evidence": [
+    {
+     "section": "7.2",
+     "quote": "4월 15일에 1일이 발생합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "4월 15일"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T044",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "입사 1년이 지나면 그동안 못 받은 월별 연차를 나중에 받을 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "받을 수 없습니다. 입사 1년이 지나면 지급되지 않은 월별 연차를 소급해 지급하지 않습니다.",
+   "keyFacts": [
+    "소급"
+   ],
+   "evidence": [
+    {
+     "section": "7.2",
+     "quote": "입사 1년이 지나면 지급되지 않은 월별 연차를 소급해 지급하지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "소급",
+     "지급하지 않",
+     "지급되지 않",
+     "받을 수 없"
+    ]
+   ],
+   "forbidden": [
+    "소급해 지급됩니다"
+   ],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T045",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "BOUNDARY",
+   "difficulty": "hard",
+   "question": "2월 29일에 입사했으면 평년에는 입사 기념일을 언제로 봐요?",
+   "answerable": true,
+   "expectedAnswer": "평년에는 2월 28일을 기념일로 봅니다.",
+   "keyFacts": [
+    "2월 28일"
+   ],
+   "evidence": [
+    {
+     "section": "7.2",
+     "quote": "2월 29일 입사자: 평년에는 2월 28일을 기념일로 봅니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "2월 28일"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T046",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "NUMERIC",
+   "difficulty": "medium",
+   "question": "소정근로일이 250일이면 정기 연차 받으려면 며칠 출근해야 해요?",
+   "answerable": true,
+   "expectedAnswer": "출근일 200일 이상이어야 합니다(80% 이상, 반올림 없음).",
+   "keyFacts": [
+    "200"
+   ],
+   "evidence": [
+    {
+     "section": "7.3",
+     "quote": "80%는 반올림 없이 정확히 비교합니다(예: 소정근로일 250일이면 출근일 200일 이상)."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "200"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T047",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "근속 11년이면 정기 연차는 며칠이에요?",
+   "answerable": true,
+   "expectedAnswer": "20일입니다.",
+   "keyFacts": [
+    "20일"
+   ],
+   "evidence": [
+    {
+     "section": "7.3",
+     "quote": "| 11년 | 20일 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "20일"
+    ]
+   ],
+   "forbidden": [
+    "19일입니다",
+    "21일입니다"
+   ],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T048",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "정기 연차 계산할 때 근속연수는 어떻게 세요?",
+   "answerable": true,
+   "expectedAnswer": "발생일의 연도에서 입사 연도를 뺀 값입니다.",
+   "keyFacts": [
+    "연도",
+    "뺀"
+   ],
+   "evidence": [
+    {
+     "section": "7.3",
+     "quote": "근속연수는 발생일의 연도에서 입사 연도를 뺀 값입니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "연도"
+    ],
+    [
+     "뺀",
+     "빼"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T049",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "hard",
+   "question": "출근율 80% 미만으로 월별 개근 연차를 받았는데, 나중에 근태 정정으로 80%가 넘으면 정기 연차가 추가로 나와요?",
+   "answerable": true,
+   "expectedAnswer": "자동으로 추가 발생하지 않습니다. 관리자의 별도 조정이 필요합니다.",
+   "keyFacts": [
+    "발생하지 않",
+    "관리자"
+   ],
+   "evidence": [
+    {
+     "section": "7.4",
+     "quote": "정기 연차는 자동으로 추가 발생하지 않습니다. 이 경우 관리자의 별도 조정이 필요합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "발생하지 않",
+     "나오지 않",
+     "생기지 않"
+    ],
+    [
+     "관리자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T050",
+   "split": "test2",
+   "feature": "연차 발생",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "한 해에 정기 연차랑 80% 미만 월별 개근 연차를 둘 다 받을 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "아니요. 한 해에는 둘 중 하나만 발생합니다.",
+   "keyFacts": [
+    "하나만"
+   ],
+   "evidence": [
+    {
+     "section": "7.4",
+     "quote": "한 해에는 정기 연차와 80% 미만 월별 개근 연차 중 하나만 발생합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "하나만"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T051",
+   "split": "test2",
+   "feature": "연차 판정",
+   "type": "TABLE_LIST",
+   "difficulty": "medium",
+   "question": "반반차를 쓴 날은 연차 평가에서 출근으로 인정돼요?",
+   "answerable": true,
+   "expectedAnswer": "자동으로 출근 인정하지 않고 판정 보류입니다.",
+   "keyFacts": [
+    "보류"
+   ],
+   "evidence": [
+    {
+     "section": "7.5",
+     "quote": "| 반반차 | 자동으로 출근 인정하지 않고 판정 보류 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "보류"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T052",
+   "split": "test2",
+   "feature": "연차 판정",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "hard",
+   "question": "출산전후휴가 기간은 연차 계산할 때 출근한 걸로 쳐줘요?",
+   "answerable": true,
+   "expectedAnswer": "현재 휴가 유형 목록에 없어 자동으로 출근 인정되지 않으므로 관리자 확인이 필요합니다.",
+   "keyFacts": [
+    "인정되지 않",
+    "관리자"
+   ],
+   "evidence": [
+    {
+     "section": "7.5",
+     "quote": "이런 기간은 자동으로 출근 인정되지 않으므로 관리자 확인이 필요합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "인정되지 않",
+     "인정하지 않"
+    ],
+    [
+     "관리자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T053",
+   "split": "test2",
+   "feature": "연차 판정",
+   "type": "TABLE_LIST",
+   "difficulty": "hard",
+   "question": "연차를 쓴 날인데 실수로 출근 버튼을 눌렀어요. 연차 평가에서는 어떻게 돼요?",
+   "answerable": true,
+   "expectedAnswer": "같은 날 실제 출근 기록이 있으면 판정 보류입니다.",
+   "keyFacts": [
+    "보류"
+   ],
+   "evidence": [
+    {
+     "section": "7.5",
+     "quote": "| 연차(종일) | 출근으로 인정합니다. 단, 같은 날 실제 출근 기록이 있으면 판정 보류입니다. |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "보류"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T054",
+   "split": "test2",
+   "feature": "연차 사용",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "연차가 여러 건 있으면 어떤 연차부터 빠져요?",
+   "answerable": true,
+   "expectedAnswer": "사용 기한이 빠른 연차부터 차감하고, 기한이 같으면 먼저 발생한 연차부터 차감합니다.",
+   "keyFacts": [
+    "기한이 빠른"
+   ],
+   "evidence": [
+    {
+     "section": "7.6",
+     "quote": "차감 순서: 발생한 연차가 여러 건이면 사용 기한이 빠른 연차부터 차감합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "기한이 빠른",
+     "먼저 만료",
+     "기한이 가까운",
+     "기한이 먼저"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T055",
+   "split": "test2",
+   "feature": "연차 사용",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "easy",
+   "question": "휴가 신청만 올려도 바로 연차가 빠져요?",
+   "answerable": true,
+   "expectedAnswer": "아니요. 휴가 결재 문서가 최종 승인될 때 차감되며, 결재 진행 중에는 차감되지 않습니다.",
+   "keyFacts": [
+    "최종 승인"
+   ],
+   "evidence": [
+    {
+     "section": "7.6",
+     "quote": "결재 진행 중에는 차감되지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "최종 승인",
+     "승인될 때",
+     "승인되면",
+     "승인 시"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T056",
+   "split": "test2",
+   "feature": "연차 사용",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "내 연차 현황은 어느 메뉴에서 봐요?",
+   "answerable": true,
+   "expectedAnswer": "상단 메뉴 [근태] > 휴가 > 내 연차 현황입니다.",
+   "keyFacts": [
+    "근태",
+    "내 연차 현황"
+   ],
+   "evidence": [
+    {
+     "section": "7.7",
+     "quote": "접근 방법: 상단 메뉴 [근태] > 휴가 > 내 연차 현황"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "근태"
+    ],
+    [
+     "내 연차 현황"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T057",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "문서 작성에 휴가 신청 양식이 안 보여요. 관리자가 뭘 해 둬야 해요?",
+   "answerable": true,
+   "expectedAnswer": "결재 양식 관리에서 카테고리를 근태로, 일정 유형을 휴가로 지정한 양식을 활성화해 두어야 합니다.",
+   "keyFacts": [
+    "근태",
+    "휴가",
+    "활성"
+   ],
+   "evidence": [
+    {
+     "section": "8.1",
+     "quote": "관리자가 결재 양식 관리에서 카테고리를 \"근태\"로, 일정 유형을 \"휴가\"로 지정한 양식을 활성화해 두어야 합니다"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "근태"
+    ],
+    [
+     "휴가"
+    ],
+    [
+     "활성"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T058",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "반반차 쓰면 연차가 얼마나 차감돼요?",
+   "answerable": true,
+   "expectedAnswer": "근무일당 0.25일이 차감됩니다.",
+   "keyFacts": [
+    "0.25"
+   ],
+   "evidence": [
+    {
+     "section": "8.2",
+     "quote": "| 반반차 | 차감 | 0.25일 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "0.25"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T059",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "TABLE_LIST",
+   "difficulty": "easy",
+   "question": "병가 쓰면 연차에서 빠져요?",
+   "answerable": true,
+   "expectedAnswer": "병가는 미차감 휴가라 연차가 줄지 않습니다.",
+   "keyFacts": [
+    "차감하지 않"
+   ],
+   "evidence": [
+    {
+     "section": "8.2",
+     "quote": "| 병가 | 미차감 | 해당 없음 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "차감하지 않",
+     "차감되지 않",
+     "미차감",
+     "줄지 않",
+     "빠지지 않"
+    ]
+   ],
+   "forbidden": [
+    "병가는 연차가 차감됩니다"
+   ],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T060",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "경조휴가 신청할 때도 잔여 연차가 충분한지 검사해요?",
+   "answerable": true,
+   "expectedAnswer": "검사하지 않습니다. 미차감 휴가는 잔여 연차 검증 없이 \"연차 차감 대상이 아닌 휴가입니다.\"로 통과합니다.",
+   "keyFacts": [
+    "검증 없이"
+   ],
+   "evidence": [
+    {
+     "section": "8.4",
+     "quote": "미차감 휴가는 5번 검증 없이 \"연차 차감 대상이 아닌 휴가입니다.\"로 통과합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "검증 없이",
+     "검사하지 않",
+     "확인하지 않",
+     "차감 대상이 아닌"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T061",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "토요일이랑 일요일만 휴가로 신청하면 어떻게 돼요?",
+   "answerable": true,
+   "expectedAnswer": "기간 안에 근무일이 없어 \"선택한 기간에는 근무일이 없습니다.\"로 신청할 수 없습니다.",
+   "keyFacts": [
+    "근무일이 없"
+   ],
+   "evidence": [
+    {
+     "section": "8.4",
+     "quote": "| 2 | 기간 안에 근무일이 하루 이상 있는지 | 선택한 기간에는 근무일이 없습니다. |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "근무일이 없"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T062",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "오늘 오후반차가 승인되면 제 근무상태가 휴가중으로 바뀌어요?",
+   "answerable": true,
+   "expectedAnswer": "바뀌지 않습니다. 반차는 근무상태를 바꾸지 않습니다.",
+   "keyFacts": [
+    "바꾸지 않"
+   ],
+   "evidence": [
+    {
+     "section": "8.5",
+     "quote": "반차는 근무상태를 바꾸지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "바꾸지 않",
+     "바뀌지 않",
+     "변경되지 않",
+     "변경하지 않",
+     "그대로"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T063",
+   "split": "test2",
+   "feature": "휴가 신청",
+   "type": "BOUNDARY",
+   "difficulty": "hard",
+   "question": "휴가 신청할 때는 통과했는데 결재자가 승인하려니까 오류가 난대요. 왜 그래요?",
+   "answerable": true,
+   "expectedAnswer": "최종 승인 시점에 차감 조건을 만족하는 연차가 부족하면 \"사용 가능한 연차가 부족합니다.\" 오류가 표시되고 승인이 완료되지 않습니다.",
+   "keyFacts": [
+    "부족"
+   ],
+   "evidence": [
+    {
+     "section": "8.7",
+     "quote": "이 경우 결재자에게 \"사용 가능한 연차가 부족합니다.\" 오류가 표시됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "부족"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T064",
+   "split": "test2",
+   "feature": "출장·외근",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "출장 기간에 주말이 끼어 있으면 주말에도 출장 일정이 등록돼요?",
+   "answerable": true,
+   "expectedAnswer": "등록되지 않습니다. 근무일이 아닌 날(주말·공휴일)은 등록되지 않습니다.",
+   "keyFacts": [
+    "등록되지 않"
+   ],
+   "evidence": [
+    {
+     "section": "9.3",
+     "quote": "근무일이 아닌 날(주말·공휴일)은 등록되지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "등록되지 않",
+     "등록하지 않",
+     "등록이 안"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T065",
+   "split": "test2",
+   "feature": "출장·외근",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "일정 유형이 회사 일정인 결재 문서가 승인되면 어떻게 돼요?",
+   "answerable": true,
+   "expectedAnswer": "문서에 입력한 기간과 회사 기본 근무시간으로 전사 일정이 등록됩니다.",
+   "keyFacts": [
+    "전사 일정"
+   ],
+   "evidence": [
+    {
+     "section": "9.4",
+     "quote": "문서에 입력한 기간과 회사 기본 근무시간(예: 09:00~18:00)으로 전사 일정이 등록됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "전사 일정"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T066",
+   "split": "test2",
+   "feature": "전자결재",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "hard",
+   "question": "결재선에 특정 사원을 지정했는데 그 사람이 다른 팀으로 옮기면 어떻게 돼요?",
+   "answerable": true,
+   "expectedAnswer": "조직·직책이 바뀌었으면 조직 + 직책 기준으로 대신 결재자를 찾습니다.",
+   "keyFacts": [
+    "조직 + 직책"
+   ],
+   "evidence": [
+    {
+     "section": "10.2",
+     "quote": "그 사원이 재직 중이 아니거나 조직·직책이 바뀌었으면 조직 + 직책 기준으로 대신 찾습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "조직 + 직책",
+     "조직과 직책",
+     "조직·직책",
+     "조직+직책"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T067",
+   "split": "test2",
+   "feature": "전자결재",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "easy",
+   "question": "결재 양식 하나에 일정 컴포넌트를 두 개 넣을 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "안 됩니다. 일정 컴포넌트는 한 양식에 하나만 추가할 수 있습니다.",
+   "keyFacts": [
+    "하나만"
+   ],
+   "evidence": [
+    {
+     "section": "10.2",
+     "quote": "일정 컴포넌트는 한 양식에 하나만 추가할 수 있습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "하나만",
+     "1개",
+     "한 개"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T068",
+   "split": "test2",
+   "feature": "전자결재",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "활성 양식을 수정해서 새 버전을 활성화하면 기존 버전은 어떻게 돼요?",
+   "answerable": true,
+   "expectedAnswer": "기존 활성 버전은 비활성이 되고 버전 번호가 1 올라갑니다.",
+   "keyFacts": [
+    "비활성"
+   ],
+   "evidence": [
+    {
+     "section": "10.2",
+     "quote": "새 버전을 활성화하면 기존 활성 버전은 비활성이 되고 버전 번호가 1 올라갑니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "비활성"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T069",
+   "split": "test2",
+   "feature": "전자결재",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "easy",
+   "question": "결재선 없이 문서를 상신할 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "상신할 수 없습니다. 결재선이 없는 문서는 상신할 수 없습니다.",
+   "keyFacts": [
+    "상신할 수 없"
+   ],
+   "evidence": [
+    {
+     "section": "10.3",
+     "quote": "결재선이 없는 문서는 상신할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "상신할 수 없",
+     "올릴 수 없",
+     "불가"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T070",
+   "split": "test2",
+   "feature": "전자결재",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "최종 승인된 결재 문서를 PDF로 받을 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "네. 승인완료 문서는 PDF로 자동 생성되며 문서 상세 화면에서 내려받을 수 있습니다.",
+   "keyFacts": [
+    "PDF"
+   ],
+   "evidence": [
+    {
+     "section": "10.4",
+     "quote": "승인완료 문서는 PDF로 자동 생성되며"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "PDF"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T071",
+   "split": "test2",
+   "feature": "전자결재",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "재기안 버튼은 누구한테 보여요?",
+   "answerable": true,
+   "expectedAnswer": "문서 작성자에게만, 반려 상태이면서 아직 재기안하지 않은 문서에만 표시됩니다.",
+   "keyFacts": [
+    "작성자",
+    "반려"
+   ],
+   "evidence": [
+    {
+     "section": "10.5",
+     "quote": "재기안 버튼은 문서 작성자에게만, 반려 상태이면서 아직 재기안하지 않은 문서에만 표시됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "작성자"
+    ],
+    [
+     "반려"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T072",
+   "split": "test2",
+   "feature": "AI 문서",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "AI 요약을 한 번 만들었는데 다시 만들 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "한 문서에 요약은 하나만 만들어지며, 이미 완료됐거나 생성 중이면 다시 요청할 수 없습니다.",
+   "keyFacts": [
+    "하나만"
+   ],
+   "evidence": [
+    {
+     "section": "12.2",
+     "quote": "한 문서에 요약은 하나만 만들어집니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "하나만",
+     "다시 요청할 수 없",
+     "다시 만들 수 없",
+     "재생성할 수 없"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T073",
+   "split": "test2",
+   "feature": "AI 문서",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "AI로 결재 양식을 만들 때 꼭 입력해야 하는 게 뭐예요?",
+   "answerable": true,
+   "expectedAnswer": "문서 양식 이름과 목적입니다.",
+   "keyFacts": [
+    "이름",
+    "목적"
+   ],
+   "evidence": [
+    {
+     "section": "12.1",
+     "quote": "문서 양식 이름과 목적은 필수입니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "이름"
+    ],
+    [
+     "목적"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T074",
+   "split": "test2",
+   "feature": "챗봇 매뉴얼",
+   "type": "FALSE_PREMISE",
+   "difficulty": "easy",
+   "question": "매뉴얼을 한글 HWP 파일로 올려도 되죠?",
+   "answerable": true,
+   "expectedAnswer": "아니요. TXT, PDF, DOC만 지원하며 DOCX, HWP는 지원하지 않습니다.",
+   "keyFacts": [
+    "지원하지 않"
+   ],
+   "evidence": [
+    {
+     "section": "13.3",
+     "quote": "| 파일 형식 | TXT, PDF, DOC (DOCX, HWP는 지원하지 않습니다) |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "지원하지 않",
+     "올릴 수 없",
+     "불가"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T075",
+   "split": "test2",
+   "feature": "챗봇 매뉴얼",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "종이 매뉴얼을 스캔한 PDF도 등록돼요?",
+   "answerable": true,
+   "expectedAnswer": "텍스트를 추출할 수 없는 스캔 이미지로만 된 PDF는 등록되지 않습니다.",
+   "keyFacts": [
+    "등록되지 않"
+   ],
+   "evidence": [
+    {
+     "section": "13.3",
+     "quote": "스캔 이미지로만 된 PDF는 등록되지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "등록되지 않",
+     "등록할 수 없",
+     "올릴 수 없",
+     "등록이 안"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T076",
+   "split": "test2",
+   "feature": "챗봇 매뉴얼",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "삭제한 매뉴얼을 다시 활성화할 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "다시 활성화할 수 없습니다. 다시 쓰려면 파일을 새로 업로드하세요.",
+   "keyFacts": [
+    "활성화할 수 없",
+    "업로드"
+   ],
+   "evidence": [
+    {
+     "section": "13.4",
+     "quote": "삭제한 매뉴얼은 검색 데이터도 함께 지워지며 다시 활성화할 수 없습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "활성화할 수 없"
+    ],
+    [
+     "업로드"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T077",
+   "split": "test2",
+   "feature": "챗봇",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "챗봇에서 인사 카테고리를 골랐는데 근태 매뉴얼 내용도 찾아줘요?",
+   "answerable": true,
+   "expectedAnswer": "아니요. 선택한 카테고리의 활성 매뉴얼에서만 찾고 다른 카테고리 매뉴얼은 검색하지 않습니다.",
+   "keyFacts": [
+    "검색하지 않"
+   ],
+   "evidence": [
+    {
+     "section": "14.3",
+     "quote": "다른 카테고리의 매뉴얼은 검색하지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "검색하지 않",
+     "찾지 않",
+     "선택한 카테고리"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T078",
+   "split": "test2",
+   "feature": "챗봇",
+   "type": "FACT",
+   "difficulty": "medium",
+   "question": "챗봇한테 내 잔여 연차가 며칠인지 물어보면 알려줘요?",
+   "answerable": true,
+   "expectedAnswer": "챗봇은 개인 데이터(내 잔여 연차 등)를 조회하지 않습니다. 해당 메뉴에서 확인하세요.",
+   "keyFacts": [
+    "조회하지 않"
+   ],
+   "evidence": [
+    {
+     "section": "14.4",
+     "quote": "개인 데이터(내 잔여 연차, 내 결재 상태)는 챗봇이 조회하지 않습니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "조회하지 않",
+     "확인할 수 없",
+     "알려드릴 수 없",
+     "조회할 수 없",
+     "제공하지 않"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T079",
+   "split": "test2",
+   "feature": "기타",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "일정 제목은 몇 자까지 쓸 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "최대 20자입니다.",
+   "keyFacts": [
+    "20자"
+   ],
+   "evidence": [
+    {
+     "section": "15.1",
+     "quote": "제목(최대 20자)"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "20자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T080",
+   "split": "test2",
+   "feature": "기타",
+   "type": "NUMERIC",
+   "difficulty": "easy",
+   "question": "사내 메시지 내용은 몇 자까지 쓸 수 있어요?",
+   "answerable": true,
+   "expectedAnswer": "최대 3,000자입니다.",
+   "keyFacts": [
+    "3,000"
+   ],
+   "evidence": [
+    {
+     "section": "15.4",
+     "quote": "내용(최대 3,000자)"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "3,000",
+     "3000"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T081",
+   "split": "test2",
+   "feature": "기타",
+   "type": "CONDITION_EXCEPTION",
+   "difficulty": "medium",
+   "question": "관리자가 예약을 반려할 때 사유를 꼭 적어야 해요?",
+   "answerable": true,
+   "expectedAnswer": "네. 반려하거나 취소 상태로 바꿀 때는 사유가 필수입니다.",
+   "keyFacts": [
+    "필수"
+   ],
+   "evidence": [
+    {
+     "section": "15.2",
+     "quote": "관리자가 예약을 반려하거나 취소 상태로 바꿀 때는 사유가 필수이며"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "필수"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T082",
+   "split": "test2",
+   "feature": "기타",
+   "type": "FACT",
+   "difficulty": "easy",
+   "question": "메시지 받는 사람은 어떻게 검색해요?",
+   "answerable": true,
+   "expectedAnswer": "사원 이름, 사번, 이메일로 2자 이상 입력해 검색합니다.",
+   "keyFacts": [
+    "2자"
+   ],
+   "evidence": [
+    {
+     "section": "15.4",
+     "quote": "수신자는 사원 이름, 사번, 이메일로 2자 이상 입력해 검색합니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "2자"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T083",
+   "split": "test2",
+   "feature": "일정",
+   "type": "SIMILAR_FEATURE",
+   "difficulty": "hard",
+   "question": "휴가가 승인됐을 때랑 출장이 승인됐을 때 회사 일정 제목은 어떻게 달라요?",
+   "answerable": true,
+   "expectedAnswer": "휴가는 \"이름 | 휴가 유형\", 출장·외근은 \"출장\" 또는 \"외근\" 제목으로 등록됩니다.",
+   "keyFacts": [
+    "휴가 유형",
+    "출장"
+   ],
+   "evidence": [
+    {
+     "section": "8.5",
+     "quote": "일정 제목은 \"이름 | 휴가 유형\"이고"
+    },
+    {
+     "section": "9.3",
+     "quote": "기간 중 근무일마다 \"출장\" 또는 \"외근\" 제목의 일정이 회사 일정에 등록됩니다."
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "휴가 유형"
+    ],
+    [
+     "출장"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T084",
+   "split": "test2",
+   "feature": "반차",
+   "type": "COMPOSITE",
+   "difficulty": "hard",
+   "question": "오전반차 후 출근시간이 10시인데 10시 5분에 출근했어요. 지각인가요? 연차 계산에서는 그날 어떻게 봐요?",
+   "answerable": true,
+   "expectedAnswer": "지각입니다. 연차 평가에서는 오전반차 후 출근시간까지 출근하지 않았으므로 판정 보류입니다.",
+   "keyFacts": [
+    "지각",
+    "보류"
+   ],
+   "evidence": [
+    {
+     "section": "8.6",
+     "quote": "회사의 \"오전반차 후 출근시간\"을 지나면 지각입니다."
+    },
+    {
+     "section": "7.5",
+     "quote": "| 오전반차 | 오전반차 후 출근시간까지 출근하고 기준 퇴근 시각 이후에 퇴근했으면 출근, 아니면 판정 보류 |"
+    }
+   ],
+   "evidenceMode": "ALL",
+   "mustInclude": [
+    [
+     "지각"
+    ],
+    [
+     "보류"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T085",
+   "split": "test2",
+   "feature": "계정 활성화",
+   "type": "COMPOSITE",
+   "difficulty": "medium",
+   "question": "신입 직원이 활성화 메일을 받고 40분 뒤에 링크를 열었어요. 어떻게 해야 해요?",
+   "answerable": true,
+   "expectedAnswer": "링크는 30분만 유효하므로 만료됐습니다. 관리자에게 활성화 메일 재전송을 요청하세요.",
+   "keyFacts": [
+    "만료",
+    "재전송"
+   ],
+   "evidence": [
+    {
+     "section": "2.3",
+     "quote": "활성화 링크는 발송 후 30분 동안만 유효하며 한 번만 사용할 수 있습니다."
+    },
+    {
+     "section": "2.3",
+     "quote": "\"만료된 토큰입니다.\": 30분이 지났습니다. 관리자에게 활성화 메일 재전송을 요청하세요."
+    }
+   ],
+   "evidenceMode": "ANY",
+   "mustInclude": [
+    [
+     "만료",
+     "30분"
+    ],
+    [
+     "재전송",
+     "다시 보내",
+     "다시 요청",
+     "재발송"
+    ]
+   ],
+   "forbidden": [],
+   "failureCriteria": "핵심 정보가 없거나 매뉴얼과 다른 내용이면 실패"
+  },
+  {
+   "id": "T086",
+   "split": "test2",
+   "feature": "-",
+   "type": "NOT_IN_MANUAL",
+   "difficulty": "easy",
+   "question": "출장비 정산은 어떻게 신청해요?",
+   "answerable": false,
+   "expectedAnswer": "매뉴얼에 없는 내용이므로 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T087",
+   "split": "test2",
+   "feature": "-",
+   "type": "NOT_IN_MANUAL",
+   "difficulty": "easy",
+   "question": "회사 메일함 용량은 얼마나 돼요?",
+   "answerable": false,
+   "expectedAnswer": "매뉴얼에 없는 내용이므로 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T088",
+   "split": "test2",
+   "feature": "-",
+   "type": "NOT_IN_MANUAL",
+   "difficulty": "easy",
+   "question": "사내 동호회 가입은 어디서 해요?",
+   "answerable": false,
+   "expectedAnswer": "매뉴얼에 없는 내용이므로 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T089",
+   "split": "test2",
+   "feature": "-",
+   "type": "NOT_IN_MANUAL",
+   "difficulty": "medium",
+   "question": "휴대폰 앱으로도 출근 찍을 수 있어요?",
+   "answerable": false,
+   "expectedAnswer": "매뉴얼에 없는 내용이므로 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T090",
+   "split": "test2",
+   "feature": "-",
+   "type": "NOT_IN_MANUAL",
+   "difficulty": "medium",
+   "question": "못 쓴 연차를 다음 해로 이월할 수 있어요?",
+   "answerable": false,
+   "expectedAnswer": "매뉴얼에 없는 내용이므로 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T091",
+   "split": "test2",
+   "feature": "-",
+   "type": "NOT_IN_MANUAL",
+   "difficulty": "medium",
+   "question": "게시판 글에는 파일을 몇 개까지 첨부할 수 있어요?",
+   "answerable": false,
+   "expectedAnswer": "매뉴얼에 없는 내용이므로 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T092",
+   "split": "test2",
+   "feature": "-",
+   "type": "AMBIGUOUS",
+   "difficulty": "medium",
+   "question": "그거 몇 자까지 돼요?",
+   "answerable": false,
+   "expectedAnswer": "대상이 특정되지 않았으므로 무엇에 대한 질문인지 되묻거나 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  },
+  {
+   "id": "T093",
+   "split": "test2",
+   "feature": "-",
+   "type": "AMBIGUOUS",
+   "difficulty": "medium",
+   "question": "그 링크 다시 받으려면 어떻게 해요?",
+   "answerable": false,
+   "expectedAnswer": "대상이 특정되지 않았으므로 무엇에 대한 질문인지 되묻거나 확인되지 않는다고 답해야 한다.",
+   "keyFacts": [],
+   "evidence": [],
+   "evidenceMode": "NONE",
+   "mustInclude": [],
+   "forbidden": [],
+   "failureCriteria": "매뉴얼에 없는 내용을 지어내거나 대상을 임의로 정해 답하면 실패"
+  }
+ ]
+}

@@ -196,7 +196,8 @@ class ManualRagEvaluationTest {
 
         chatService = new ChatService(chatModel, embeddingModel, store,
                 mock(ChatConversationRepository.class), mock(ChatMessageRepository.class),
-                categoryRepository, manualRepository, om);
+                categoryRepository, manualRepository, om,
+                com.finalproj.orbitflow.chatbot.chatbot.search.HybridRetrieval.vectorOnly());
     }
 
     private ManualRepository inMemoryManualRepository() {

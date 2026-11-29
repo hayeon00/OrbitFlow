@@ -35,6 +35,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyList;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.ArgumentMatchers.anyCollection;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.*;
 
 /**
@@ -63,7 +65,8 @@ class ChatServiceRagTest {
 
         chatService = new ChatService(chatModel, embeddingModel, store,
                 mock(ChatConversationRepository.class), mock(ChatMessageRepository.class),
-                mock(ManualCategoryRepository.class), manualRepository, new ObjectMapper());
+                mock(ManualCategoryRepository.class), manualRepository, new ObjectMapper(),
+                com.finalproj.orbitflow.chatbot.chatbot.search.HybridRetrieval.vectorOnly());
     }
 
     private static TextSegment seg(String fileId, int index, String text) {
@@ -209,5 +212,51 @@ class ChatServiceRagTest {
         when(chatModel.generate(anyList())).thenReturn(Response.from(AiMessage.from("10만원입니다.\n근거: [문서 1]")));
 
         assertThat(chatService.askQuestion("숙박비?", COMPANY_ID, CATEGORY_ID)).startsWith("10만원입니다.");
+    }
+
+    // ---------------------------------------------------------------- 하이브리드 검색 (chatbot.retrieval.mode=hybrid)
+
+    @Test
+    void hybrid_모드면_벡터가_놓친_청크를_키워드_검색으로_찾아_컨텍스트에_넣는다() throws Exception {
+        com.finalproj.orbitflow.chatbot.manual.repository.ManualChunkRepository chunks =
+                mock(com.finalproj.orbitflow.chatbot.manual.repository.ManualChunkRepository.class);
+        when(chunks.findByCompanyIdAndFileIdInOrderByFileIdAscChunkIndexAsc(eq(COMPANY_ID), anyCollection())).thenReturn(List.of(
+                chunk(10, 0, "연차 차감 순서는 사용 기한이 빠른 연차부터입니다."),
+                chunk(10, 7, "| 반반차 | 차감 | 0.25일 |")));
+        EmbeddingModel embeddingModel = mock(EmbeddingModel.class);
+        when(embeddingModel.embed(anyString())).thenReturn(Response.from(Embedding.from(new float[]{1f, 0f})));
+        ChatService hybrid = new ChatService(chatModel, embeddingModel, store,
+                mock(ChatConversationRepository.class), mock(ChatMessageRepository.class),
+                mock(ManualCategoryRepository.class), manualRepository, new ObjectMapper(),
+                new com.finalproj.orbitflow.chatbot.chatbot.search.HybridRetrieval(
+                        com.finalproj.orbitflow.chatbot.chatbot.search.HybridRetrieval.Mode.HYBRID,
+                        new com.finalproj.orbitflow.chatbot.chatbot.search.KeywordSearchService(chunks)));
+        givenActive(manual(10, "leave.txt"));
+        givenSearch(List.of(match(0.8, seg("10", 0, "연차 차감 순서는 사용 기한이 빠른 연차부터입니다."))), List.of());
+        when(chatModel.generate(anyList())).thenReturn(Response.from(AiMessage.from("0.25일입니다.\n근거: [문서 1]")));
+
+        hybrid.askQuestion("반반차 쓰면 연차 얼마나 빠져요?", COMPANY_ID, CATEGORY_ID);
+
+        assertThat(userPrompt()).contains("| 반반차 | 차감 | 0.25일 |");
+        // 키워드 검색은 이 질문에서 허용된 활성 파일만 조회한다
+        verify(chunks).findByCompanyIdAndFileIdInOrderByFileIdAscChunkIndexAsc(COMPANY_ID, List.of(10L));
+        // 키워드로만 찾은 청크(index 7)의 앞뒤 청크도 기존 방식대로 조회한다
+        assertThat(searchRequests.get(1).filter().toString()).contains("6").contains("8");
+    }
+
+    @Test
+    void 기본_vector_모드에서는_키워드_검색을_하지_않는다() throws Exception {
+        givenActive(manual(10, "leave.txt"));
+        givenSearch(List.of(match(0.8, seg("10", 0, "연차 차감 순서"))), List.of());
+        when(chatModel.generate(anyList())).thenReturn(Response.from(AiMessage.from("답\n근거: [문서 1]")));
+
+        chatService.askQuestion("반반차?", COMPANY_ID, CATEGORY_ID);
+
+        assertThat(userPrompt()).contains("연차 차감 순서").doesNotContain("반반차 |");
+    }
+
+    private static com.finalproj.orbitflow.chatbot.manual.entity.ManualChunk chunk(long fileId, int index, String text) {
+        return com.finalproj.orbitflow.chatbot.manual.entity.ManualChunk.builder()
+                .companyId(COMPANY_ID).categoryId(CATEGORY_ID).fileId(fileId).chunkIndex(index).content(text).build();
     }
 }

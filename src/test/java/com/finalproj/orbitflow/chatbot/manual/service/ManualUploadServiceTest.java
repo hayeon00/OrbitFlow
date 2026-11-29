@@ -55,6 +55,9 @@ class ManualUploadServiceTest {
     @Mock
     private ChromaVectorService chromaVectorService;
 
+    @Mock
+    private com.finalproj.orbitflow.chatbot.manual.repository.ManualChunkRepository manualChunkRepository;
+
     @InjectMocks
     private ManualUploadService manualUploadService;
 

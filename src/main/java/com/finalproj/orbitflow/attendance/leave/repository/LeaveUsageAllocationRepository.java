@@ -17,6 +17,4 @@ public interface LeaveUsageAllocationRepository
     @Query("select a from LeaveUsageAllocation a where a.attendanceRecordId = :recordId")
     List<LeaveUsageAllocation> findByRecordIdForUpdate(@Param("recordId") Long recordId);
 
-    Optional<LeaveUsageAllocation> findByAttendanceRecordIdAndGrantHistoryId(
-            Long attendanceRecordId, Long grantHistoryId);
 }

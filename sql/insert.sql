@@ -1,10 +1,14 @@
 
 /* =====================================================
-   insert_all_companies_safe.sql  (MySQL 8.x)
+   insert_all_companies_safe.sql  (MySQL 8.0.19 이상)
    - 3개 회사(OrbitFlow/TechSolution/GlobalService) 통합
-   - ID 하드코딩 없음 (전부 name + company 기준 조회)
-   - 재실행 가능 (Upsert/Ignore)
    - 각 회사 employee 20명
+   - 실행 방법: sql/create.sql 실행 직후(빈 DB)에 1회 실행
+     · 회사·조직·직급·직원 구간은 name + company 기준 조회와 Upsert로 작성됨
+     · 그 이후 구간(시스템 관리자, 일정, 예약, 게시판, 쪽지, 근태 등)은
+       고정 ID와 일반 INSERT를 사용하므로 재실행하면 중복 키 에러가 나거나
+       데이터가 중복 생성된다. 다시 넣으려면 create.sql부터 다시 실행할 것
+   - Upsert는 행 별칭(AS new_row) 문법을 사용한다 (VALUES() 함수는 deprecated)
 ===================================================== */
 
 START TRANSACTION;
@@ -21,10 +25,10 @@ SET @pw := '$2a$10$1CQx3GSceOnsh1Lne0nQzeR4ZH.OcD/WWayDba4BBorqwVcjxBuhK';
 ========================= */
 INSERT INTO company (name, business_number, address, representative_name, representative_contact, created_at,
                      updated_at)
-VALUES ('OrbitFlow 본사', '1234567890', '서울특별시 강남구 테헤란로 123', '김도윤', '01011110001', NOW(), NOW())
-ON DUPLICATE KEY UPDATE address                = VALUES(address),
-                        representative_name    = VALUES(representative_name),
-                        representative_contact = VALUES(representative_contact),
+VALUES ('OrbitFlow 본사', '1234567890', '서울특별시 강남구 테헤란로 123', '김도윤', '01011110001', NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE address                = new_row.address,
+                        representative_name    = new_row.representative_name,
+                        representative_contact = new_row.representative_contact,
                         updated_at             = NOW();
 
 SET @c1 := (SELECT id
@@ -38,9 +42,9 @@ INSERT INTO org_category (company_id, name, order_index, is_root)
 VALUES (@c1, '회사', NULL, TRUE),
        (@c1, '본부', 1, FALSE),
        (@c1, '부서', 2, FALSE),
-       (@c1, '팀', 3, FALSE)
-ON DUPLICATE KEY UPDATE order_index = VALUES(order_index),
-                        is_root     = VALUES(is_root),
+       (@c1, '팀', 3, FALSE) AS new_row
+ON DUPLICATE KEY UPDATE order_index = new_row.order_index,
+                        is_root     = new_row.is_root,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -67,9 +71,9 @@ SET @c1_cat_team := (SELECT id
 
 -- ORGANIZATION (루트)
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
-VALUES (@c1, @c1_cat_company, NULL, 'OrbitFlow', 1, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE category_id = VALUES(category_id),
-                        order_index = VALUES(order_index),
+VALUES (@c1, @c1_cat_company, NULL, 'OrbitFlow', 1, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE category_id = new_row.category_id,
+                        order_index = new_row.order_index,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -85,9 +89,9 @@ INSERT INTO organization (company_id, category_id, parent_org_id, name, order_in
 VALUES (@c1, @c1_cat_hq, @c1_root, '플랫폼본부', 1, TRUE, NOW(), NOW()),
        (@c1, @c1_cat_hq, @c1_root, '경영지원본부', 2, TRUE, NOW(), NOW()),
        (@c1, @c1_cat_hq, @c1_root, '서비스본부', 3, TRUE, NOW(), NOW()),
-       (@c1, @c1_cat_hq, @c1_root, '영업본부', 4, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE category_id = VALUES(category_id),
-                        order_index = VALUES(order_index),
+       (@c1, @c1_cat_hq, @c1_root, '영업본부', 4, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE category_id = new_row.category_id,
+                        order_index = new_row.order_index,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -118,6 +122,8 @@ SET @c1_hq_sales := (SELECT id
 
 -- 부서(8)
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+SELECT *
+FROM (
 SELECT @c1,
        @c1_cat_dept,
        @c1_hq_platform,
@@ -189,8 +195,9 @@ SELECT @c1,
        TRUE,
        NOW(),
        NOW()
-ON DUPLICATE KEY UPDATE category_id = VALUES(category_id),
-                        order_index = VALUES(order_index),
+) AS new_row (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+ON DUPLICATE KEY UPDATE category_id = new_row.category_id,
+                        order_index = new_row.order_index,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -245,6 +252,8 @@ SET @c1_dept_cs := (SELECT id
 
 -- 팀(12)
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+SELECT *
+FROM (
 SELECT @c1,
        @c1_cat_team,
        @c1_dept_dev,
@@ -352,8 +361,9 @@ SELECT @c1,
        TRUE,
        NOW(),
        NOW()
-ON DUPLICATE KEY UPDATE category_id = VALUES(category_id),
-                        order_index = VALUES(order_index),
+) AS new_row (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+ON DUPLICATE KEY UPDATE category_id = new_row.category_id,
+                        order_index = new_row.order_index,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -400,8 +410,8 @@ VALUES (@c1, NULL, '사원', 1, TRUE, NOW(), NOW()),
        (@c1, NULL, '대리', 2, TRUE, NOW(), NOW()),
        (@c1, NULL, '과장', 3, TRUE, NOW(), NOW()),
        (@c1, NULL, '차장', 4, TRUE, NOW(), NOW()),
-       (@c1, NULL, '부장', 5, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE order_index=VALUES(order_index),
+       (@c1, NULL, '부장', 5, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -459,9 +469,9 @@ VALUES (@c1, @c1_cat_company, '사장', 1, TRUE, TRUE, NOW(), NOW()),
        (@c1, @c1_cat_hq, '본부장', 2, TRUE, TRUE, NOW(), NOW()),
        (@c1, @c1_cat_dept, '부장', 3, TRUE, TRUE, NOW(), NOW()),
        (@c1, @c1_cat_team, '팀장', 4, TRUE, TRUE, NOW(), NOW()),
-       (@c1, @c1_cat_team, '팀원', 5, FALSE, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE order_index=VALUES(order_index),
-                        is_head=VALUES(is_head),
+       (@c1, @c1_cat_team, '팀원', 5, FALSE, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE order_index=new_row.order_index,
+                        is_head=new_row.is_head,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -636,21 +646,21 @@ VALUES
 
 (@c1, 'OF-046', '1046', '01011114046', @c1_team_cs, @c1_rank_staff, @c1_pos_tm,
  '임동혁', 'test20@test.com', @pw,
- 'EMPLOYEE', 'MALE', '1999-07-07', 'REGULAR', 'ACTIVE', 'WORKING', '2023-07-01', NOW(), NOW())
-ON DUPLICATE KEY UPDATE internal_phone=VALUES(internal_phone),
-                        phone=VALUES(phone),
-                        org_id=VALUES(org_id),
-                        hr_rank_id=VALUES(hr_rank_id),
-                        position_category_id=VALUES(position_category_id),
-                        name=VALUES(name),
-                        password=VALUES(password),
-                        role=VALUES(role),
-                        gender=VALUES(gender),
-                        birth_date=VALUES(birth_date),
-                        employment_type=VALUES(employment_type),
-                        status=VALUES(status),
-                        work_status=VALUES(work_status),
-                        hire_date=VALUES(hire_date),
+ 'EMPLOYEE', 'MALE', '1999-07-07', 'REGULAR', 'ACTIVE', 'WORKING', '2023-07-01', NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE internal_phone=new_row.internal_phone,
+                        phone=new_row.phone,
+                        org_id=new_row.org_id,
+                        hr_rank_id=new_row.hr_rank_id,
+                        position_category_id=new_row.position_category_id,
+                        name=new_row.name,
+                        password=new_row.password,
+                        role=new_row.role,
+                        gender=new_row.gender,
+                        birth_date=new_row.birth_date,
+                        employment_type=new_row.employment_type,
+                        status=new_row.status,
+                        work_status=new_row.work_status,
+                        hire_date=new_row.hire_date,
                         updated_at=NOW();
 
 /* =====================================================
@@ -671,10 +681,10 @@ WHERE company_id = @c1
 ========================= */
 INSERT INTO company (name, business_number, address, representative_name, representative_contact, created_at,
                      updated_at)
-VALUES ('TechSolution 테크솔루션', '2345678901', '경기도 판교역로 456', '강태양', '01022220001', NOW(), NOW())
-ON DUPLICATE KEY UPDATE address                = VALUES(address),
-                        representative_name    = VALUES(representative_name),
-                        representative_contact = VALUES(representative_contact),
+VALUES ('TechSolution 테크솔루션', '2345678901', '경기도 판교역로 456', '강태양', '01022220001', NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE address                = new_row.address,
+                        representative_name    = new_row.representative_name,
+                        representative_contact = new_row.representative_contact,
                         updated_at             = NOW();
 
 SET @c2 := (SELECT id
@@ -687,9 +697,9 @@ INSERT INTO org_category (company_id, name, order_index, is_root)
 VALUES (@c2, '회사', NULL, TRUE),
        (@c2, '본부', 1, FALSE),
        (@c2, '부서', 2, FALSE),
-       (@c2, '팀', 3, FALSE)
-ON DUPLICATE KEY UPDATE order_index = VALUES(order_index),
-                        is_root     = VALUES(is_root),
+       (@c2, '팀', 3, FALSE) AS new_row
+ON DUPLICATE KEY UPDATE order_index = new_row.order_index,
+                        is_root     = new_row.is_root,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -716,9 +726,9 @@ SET @c2_cat_team := (SELECT id
 
 -- 루트
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
-VALUES (@c2, @c2_cat_company, NULL, 'TechSolution', 1, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+VALUES (@c2, @c2_cat_company, NULL, 'TechSolution', 1, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -734,9 +744,9 @@ INSERT INTO organization (company_id, category_id, parent_org_id, name, order_in
 VALUES (@c2, @c2_cat_hq, @c2_root, '플랫폼본부', 1, TRUE, NOW(), NOW()),
        (@c2, @c2_cat_hq, @c2_root, '경영지원본부', 2, TRUE, NOW(), NOW()),
        (@c2, @c2_cat_hq, @c2_root, '서비스본부', 3, TRUE, NOW(), NOW()),
-       (@c2, @c2_cat_hq, @c2_root, '영업본부', 4, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+       (@c2, @c2_cat_hq, @c2_root, '영업본부', 4, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -767,6 +777,8 @@ SET @c2_hq_sales := (SELECT id
 
 -- 부서/팀 동일 구조
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+SELECT *
+FROM (
 SELECT @c2,
        @c2_cat_dept,
        @c2_hq_platform,
@@ -838,8 +850,9 @@ SELECT @c2,
        TRUE,
        NOW(),
        NOW()
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+) AS new_row (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -875,6 +888,8 @@ SET @c2_dept_cs := (SELECT id
                     LIMIT 1);
 
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+SELECT *
+FROM (
 SELECT @c2,
        @c2_cat_team,
        @c2_dept_dev,
@@ -1002,8 +1017,9 @@ SELECT @c2,
        TRUE,
        NOW(),
        NOW()
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+) AS new_row (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1044,8 +1060,8 @@ VALUES (@c2, NULL, '사원', 1, TRUE, NOW(), NOW()),
        (@c2, NULL, '대리', 2, TRUE, NOW(), NOW()),
        (@c2, NULL, '과장', 3, TRUE, NOW(), NOW()),
        (@c2, NULL, '차장', 4, TRUE, NOW(), NOW()),
-       (@c2, NULL, '부장', 5, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE order_index=VALUES(order_index),
+       (@c2, NULL, '부장', 5, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1102,8 +1118,8 @@ VALUES (@c2, @c2_cat_company, '사장', 1, TRUE, TRUE, NOW(), NOW()),
        (@c2, @c2_cat_hq, '본부장', 2, TRUE, TRUE, NOW(), NOW()),
        (@c2, @c2_cat_dept, '부장', 3, TRUE, TRUE, NOW(), NOW()),
        (@c2, @c2_cat_team, '팀장', 4, TRUE, TRUE, NOW(), NOW()),
-       (@c2, @c2_cat_team, '팀원', 5, FALSE, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE order_index=VALUES(order_index),
+       (@c2, @c2_cat_team, '팀원', 5, FALSE, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1249,21 +1265,21 @@ VALUES (@c2, 'TS-001', '2001', '01022220001', @c2_root, @c2_rank_head, @c2_pos_c
        (@c2, 'TS-045', '2045', '01022224045', @c2_team_plan, @c2_rank_asst, @c2_pos_tm, '장예린', 'svc1@techsolution.com',
         @pw, 'EMPLOYEE', 'FEMALE', '1995-10-10', 'REGULAR', 'ACTIVE', 'WORKING', '2020-10-01', NOW(), NOW()),
        (@c2, 'TS-046', '2046', '01022224046', @c2_team_cs, @c2_rank_staff, @c2_pos_tm, '박동혁', 'cs1@techsolution.com',
-        @pw, 'EMPLOYEE', 'MALE', '1999-11-11', 'REGULAR', 'ACTIVE', 'WORKING', '2023-11-01', NOW(), NOW())
-ON DUPLICATE KEY UPDATE internal_phone=VALUES(internal_phone),
-                        phone=VALUES(phone),
-                        org_id=VALUES(org_id),
-                        hr_rank_id=VALUES(hr_rank_id),
-                        position_category_id=VALUES(position_category_id),
-                        name=VALUES(name),
-                        password=VALUES(password),
-                        role=VALUES(role),
-                        gender=VALUES(gender),
-                        birth_date=VALUES(birth_date),
-                        employment_type=VALUES(employment_type),
-                        status=VALUES(status),
-                        work_status=VALUES(work_status),
-                        hire_date=VALUES(hire_date),
+        @pw, 'EMPLOYEE', 'MALE', '1999-11-11', 'REGULAR', 'ACTIVE', 'WORKING', '2023-11-01', NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE internal_phone=new_row.internal_phone,
+                        phone=new_row.phone,
+                        org_id=new_row.org_id,
+                        hr_rank_id=new_row.hr_rank_id,
+                        position_category_id=new_row.position_category_id,
+                        name=new_row.name,
+                        password=new_row.password,
+                        role=new_row.role,
+                        gender=new_row.gender,
+                        birth_date=new_row.birth_date,
+                        employment_type=new_row.employment_type,
+                        status=new_row.status,
+                        work_status=new_row.work_status,
+                        hire_date=new_row.hire_date,
                         updated_at=NOW();
 
 /* =========================
@@ -1271,10 +1287,10 @@ ON DUPLICATE KEY UPDATE internal_phone=VALUES(internal_phone),
 ========================= */
 INSERT INTO company (name, business_number, address, representative_name, representative_contact, created_at,
                      updated_at)
-VALUES ('GlobalService 글로벌서비스', '3456789012', '부산광역시 해운대구 센텀로 789', '신유진', '01033330001', NOW(), NOW())
-ON DUPLICATE KEY UPDATE address                = VALUES(address),
-                        representative_name    = VALUES(representative_name),
-                        representative_contact = VALUES(representative_contact),
+VALUES ('GlobalService 글로벌서비스', '3456789012', '부산광역시 해운대구 센텀로 789', '신유진', '01033330001', NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE address                = new_row.address,
+                        representative_name    = new_row.representative_name,
+                        representative_contact = new_row.representative_contact,
                         updated_at             = NOW();
 
 SET @c3 := (SELECT id
@@ -1287,9 +1303,9 @@ INSERT INTO org_category (company_id, name, order_index, is_root)
 VALUES (@c3, '회사', NULL, TRUE),
        (@c3, '본부', 1, FALSE),
        (@c3, '부서', 2, FALSE),
-       (@c3, '팀', 3, FALSE)
-ON DUPLICATE KEY UPDATE order_index = VALUES(order_index),
-                        is_root     = VALUES(is_root),
+       (@c3, '팀', 3, FALSE) AS new_row
+ON DUPLICATE KEY UPDATE order_index = new_row.order_index,
+                        is_root     = new_row.is_root,
                         is_active   = TRUE,
                         updated_at  = NOW();
 
@@ -1316,9 +1332,9 @@ SET @c3_cat_team := (SELECT id
 
 -- 루트
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
-VALUES (@c3, @c3_cat_company, NULL, 'GlobalService', 1, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+VALUES (@c3, @c3_cat_company, NULL, 'GlobalService', 1, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1334,9 +1350,9 @@ INSERT INTO organization (company_id, category_id, parent_org_id, name, order_in
 VALUES (@c3, @c3_cat_hq, @c3_root, '플랫폼본부', 1, TRUE, NOW(), NOW()),
        (@c3, @c3_cat_hq, @c3_root, '경영지원본부', 2, TRUE, NOW(), NOW()),
        (@c3, @c3_cat_hq, @c3_root, '서비스본부', 3, TRUE, NOW(), NOW()),
-       (@c3, @c3_cat_hq, @c3_root, '영업본부', 4, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+       (@c3, @c3_cat_hq, @c3_root, '영업본부', 4, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1366,6 +1382,8 @@ SET @c3_hq_sales := (SELECT id
                      LIMIT 1);
 
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+SELECT *
+FROM (
 SELECT @c3,
        @c3_cat_dept,
        @c3_hq_platform,
@@ -1437,8 +1455,9 @@ SELECT @c3,
        TRUE,
        NOW(),
        NOW()
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+) AS new_row (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1474,6 +1493,8 @@ SET @c3_dept_cs := (SELECT id
                     LIMIT 1);
 
 INSERT INTO organization (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+SELECT *
+FROM (
 SELECT @c3,
        @c3_cat_team,
        @c3_dept_dev,
@@ -1601,8 +1622,9 @@ SELECT @c3,
        TRUE,
        NOW(),
        NOW()
-ON DUPLICATE KEY UPDATE category_id=VALUES(category_id),
-                        order_index=VALUES(order_index),
+) AS new_row (company_id, category_id, parent_org_id, name, order_index, is_active, created_at, updated_at)
+ON DUPLICATE KEY UPDATE category_id=new_row.category_id,
+                        order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1643,8 +1665,8 @@ VALUES (@c3, NULL, '사원', 1, TRUE, NOW(), NOW()),
        (@c3, NULL, '대리', 2, TRUE, NOW(), NOW()),
        (@c3, NULL, '과장', 3, TRUE, NOW(), NOW()),
        (@c3, NULL, '차장', 4, TRUE, NOW(), NOW()),
-       (@c3, NULL, '부장', 5, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE order_index=VALUES(order_index),
+       (@c3, NULL, '부장', 5, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1701,8 +1723,8 @@ VALUES (@c3, @c3_cat_company, '사장', 1, TRUE, TRUE, NOW(), NOW()),
        (@c3, @c3_cat_hq, '본부장', 2, TRUE, TRUE, NOW(), NOW()),
        (@c3, @c3_cat_dept, '부장', 3, TRUE, TRUE, NOW(), NOW()),
        (@c3, @c3_cat_team, '팀장', 4, TRUE, TRUE, NOW(), NOW()),
-       (@c3, @c3_cat_team, '팀원', 5, FALSE, TRUE, NOW(), NOW())
-ON DUPLICATE KEY UPDATE order_index=VALUES(order_index),
+       (@c3, @c3_cat_team, '팀원', 5, FALSE, TRUE, NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE order_index=new_row.order_index,
                         is_active= TRUE,
                         updated_at=NOW();
 
@@ -1848,21 +1870,21 @@ VALUES (@c3, 'GS-001', '3001', '01033330001', @c3_root, @c3_rank_head, @c3_pos_c
        (@c3, 'GS-045', '3045', '01033334045', @c3_team_plan, @c3_rank_asst, @c3_pos_tm, '서예린', 'svc1@globalservice.com',
         @pw, 'EMPLOYEE', 'FEMALE', '1995-07-07', 'REGULAR', 'ACTIVE', 'WORKING', '2020-07-01', NOW(), NOW()),
        (@c3, 'GS-046', '3046', '01033334046', @c3_team_cs, @c3_rank_staff, @c3_pos_tm, '정동혁', 'cs1@globalservice.com',
-        @pw, 'EMPLOYEE', 'MALE', '1999-08-08', 'REGULAR', 'ACTIVE', 'WORKING', '2023-08-01', NOW(), NOW())
-ON DUPLICATE KEY UPDATE internal_phone=VALUES(internal_phone),
-                        phone=VALUES(phone),
-                        org_id=VALUES(org_id),
-                        hr_rank_id=VALUES(hr_rank_id),
-                        position_category_id=VALUES(position_category_id),
-                        name=VALUES(name),
-                        password=VALUES(password),
-                        role=VALUES(role),
-                        gender=VALUES(gender),
-                        birth_date=VALUES(birth_date),
-                        employment_type=VALUES(employment_type),
-                        status=VALUES(status),
-                        work_status=VALUES(work_status),
-                        hire_date=VALUES(hire_date),
+        @pw, 'EMPLOYEE', 'MALE', '1999-08-08', 'REGULAR', 'ACTIVE', 'WORKING', '2023-08-01', NOW(), NOW()) AS new_row
+ON DUPLICATE KEY UPDATE internal_phone=new_row.internal_phone,
+                        phone=new_row.phone,
+                        org_id=new_row.org_id,
+                        hr_rank_id=new_row.hr_rank_id,
+                        position_category_id=new_row.position_category_id,
+                        name=new_row.name,
+                        password=new_row.password,
+                        role=new_row.role,
+                        gender=new_row.gender,
+                        birth_date=new_row.birth_date,
+                        employment_type=new_row.employment_type,
+                        status=new_row.status,
+                        work_status=new_row.work_status,
+                        hire_date=new_row.hire_date,
                         updated_at=NOW();
 
 
@@ -2301,6 +2323,8 @@ WHERE expiration_date < CURDATE()
 -- 발생 연도별 집계: grant_history와 일관되게 갱신
 INSERT INTO leave_balance
 (company_id, employee_id, year, total_granted, remaining_days)
+SELECT *
+FROM (
 SELECT gh.company_id,
        gh.employee_id,
        YEAR(gh.grant_date),
@@ -2308,9 +2332,10 @@ SELECT gh.company_id,
        SUM(gh.remaining_days)
 FROM grant_history gh
 GROUP BY gh.company_id, gh.employee_id, YEAR(gh.grant_date)
+) AS new_row (company_id, employee_id, year, total_granted, remaining_days)
 ON DUPLICATE KEY UPDATE
-                     total_granted = VALUES(total_granted),
-                     remaining_days = VALUES(remaining_days);
+                     total_granted = new_row.total_granted,
+                     remaining_days = new_row.remaining_days;
 
 -- 승인 날짜가 NULL이면 승인 기록 표시가 혼동될 수 있어 시드 데이터에만 채움
 UPDATE attendance_record

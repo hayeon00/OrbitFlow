@@ -602,7 +602,7 @@ class AnnualAttendanceServiceTest {
                 DocumentStatus.APPROVED,
                 START,
                 END
-        )).thenReturn(List.of(approvedRecord));
+         )).thenReturn(List.of(approvedRecord));
 
         var result = evaluate();
 

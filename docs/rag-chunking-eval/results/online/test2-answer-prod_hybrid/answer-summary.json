@@ -1,0 +1,77 @@
+{
+  "environment" : {
+    "label" : "test2-answer-prod_hybrid",
+    "startedAt" : "2026-11-29T11:06:43.913220Z",
+    "vectorStore" : "chroma http://localhost:18000",
+    "embeddingModel" : "text-embedding-3-small",
+    "llm" : "gpt-4o-mini temperature 0.0 (ChatbotConfig 동일)",
+    "manualSha256" : "c058804f5e61c53337572a62dd2013d97b5b7d024791b0673d6bc0a978414a5f",
+    "datasetVersion" : "1.1-test2",
+    "dataset" : "dataset/questions-test2.json",
+    "javaVersion" : "17.0.12",
+    "os" : "Mac OS X 13.7.8",
+    "parseMs" : 357,
+    "boundaryQuestionsOnBaseline" : [ "T002", "T024", "T049" ],
+    "retriever" : "prod_hybrid",
+    "finishedAt" : "2026-11-29T11:10:20.413630Z"
+  },
+  "configs" : [ {
+    "config" : "recursive_s500_o100__prod_hybrid",
+    "repeats" : 1,
+    "all" : {
+      "nAnswerable" : 85,
+      "nUnanswerable" : 8,
+      "accuracy(PASS)" : 0.9176,
+      "partial" : 0.0118,
+      "fail" : 0.0706,
+      "keyFactMissingRate" : 0.0708,
+      "falseRefusalRate" : 0.0235,
+      "groundedCorrectRate" : 0.9747,
+      "evidenceInContextRate" : 0.9412,
+      "citationRate" : 0.7059,
+      "hallucinationRate" : 0.0323,
+      "correctRefusalRate" : 0.625
+    },
+    "dev" : {
+      "nAnswerable" : 0,
+      "nUnanswerable" : 0,
+      "hallucinationRate" : 0.0
+    },
+    "test" : {
+      "nAnswerable" : 0,
+      "nUnanswerable" : 0,
+      "hallucinationRate" : 0.0
+    },
+    "boundary" : {
+      "nAnswerable" : 3,
+      "nUnanswerable" : 0,
+      "accuracy(PASS)" : 1.0,
+      "partial" : 0.0,
+      "fail" : 0.0,
+      "keyFactMissingRate" : 0.0,
+      "falseRefusalRate" : 0.0,
+      "groundedCorrectRate" : 1.0,
+      "evidenceInContextRate" : 1.0,
+      "citationRate" : 0.6667,
+      "hallucinationRate" : 0.0
+    },
+    "latencyMs" : {
+      "coldFirstQuestionMs" : 6178,
+      "warmN" : 92,
+      "totalMean" : 2202.587,
+      "totalMedian" : 2137,
+      "totalP95" : 3071,
+      "embeddingMedian" : 181,
+      "searchMedian" : 311,
+      "searchP95" : 414,
+      "llmMedian" : 1502,
+      "llmP95" : 2490
+    },
+    "llmCalls" : 93,
+    "inputTokensTotal" : 333914,
+    "outputTokensTotal" : 4211,
+    "inputTokensMean" : 3590.4731,
+    "indexMs" : 2813,
+    "indexPath" : "ManualUploadService.uploadAndIndexingManual"
+  } ]
+}

@@ -4,7 +4,6 @@ import com.finalproj.orbitflow.attendance.leave.entity.LeaveBalance;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
-import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -27,16 +26,14 @@ public interface LeaveBalanceRepository extends JpaRepository<LeaveBalance, Long
 
     Optional<LeaveBalance> findTopByEmployeeIdOrderByYearDesc(Long employeeId);
 
-    List<LeaveBalance> findByEmployeeId(Long employeeId);
-
 
     /**
      * 연차 부여량을 MySQL에서 원자적으로 증가시킨다.
-     *
+     * <p>
      * 1. 해당 연도의 잔여량 행이 없다면 새로 생성한다.
      * 2. 이미 존재한다면 현재 DB 값에 부여 일수를 더한다.
      * 3. 동시 실행 시 UNIQUE 인덱스를 기준으로 같은 행을 갱신한다.
-     *
+     * <p>
      * uk_employee_year:
      * (company_id, employee_id, year)
      */
@@ -63,7 +60,7 @@ public interface LeaveBalanceRepository extends JpaRepository<LeaveBalance, Long
             total_granted = total_granted + :days,
             remaining_days = remaining_days + :days
         """, nativeQuery = true)
-    int addGrantedDaysAtomically(
+    void addGrantedDaysAtomically(
             @Param("companyId") Long companyId,
             @Param("employeeId") Long employeeId,
             @Param("year") Integer year,

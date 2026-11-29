@@ -1,7 +1,9 @@
 package com.finalproj.orbitflow.chatbot.manual.service;
 
 import com.finalproj.orbitflow.chatbot.chorma.service.ChromaVectorService;
+import com.finalproj.orbitflow.chatbot.manual.entity.ManualChunk;
 import com.finalproj.orbitflow.chatbot.manual.entity.ManualMetadata;
+import com.finalproj.orbitflow.chatbot.manual.repository.ManualChunkRepository;
 import com.finalproj.orbitflow.chatbot.manual.repository.ManualRepository;
 import com.finalproj.orbitflow.chatbot.manualcategory.entity.ManualCategory;
 import com.finalproj.orbitflow.chatbot.manualcategory.repository.ManualCategoryRepository;
@@ -48,6 +50,7 @@ class ManualSyncServiceTest {
     private EmbeddingModel embeddingModel;
     private EmbeddingStore<TextSegment> embeddingStore;
     private ChromaVectorService chromaVectorService;
+    private ManualChunkRepository manualChunkRepository;
     private ManualUploadService service;
 
     private Company company;
@@ -63,9 +66,10 @@ class ManualSyncServiceTest {
         embeddingModel = mock(EmbeddingModel.class);
         embeddingStore = mock(EmbeddingStore.class);
         chromaVectorService = mock(ChromaVectorService.class);
+        manualChunkRepository = mock(ManualChunkRepository.class);
 
         service = new ManualUploadService(manualRepository, categoryRepository, employeeRepository,
-                manualRepository, fileService, embeddingModel, embeddingStore, chromaVectorService);
+                manualRepository, fileService, embeddingModel, embeddingStore, chromaVectorService, manualChunkRepository);
 
         company = mock(Company.class);
         when(company.getId()).thenReturn(COMPANY_ID);
@@ -106,6 +110,7 @@ class ManualSyncServiceTest {
         assertThat(m.getIsActive()).isFalse();
         assertThat(m.getStatus()).isEqualTo("DELETE");
         verify(chromaVectorService).deleteByFileId(COMPANY_ID, FILE_ID.toString());
+        verify(manualChunkRepository).deleteByCompanyIdAndFileId(COMPANY_ID, FILE_ID);
     }
 
     @Test
@@ -222,5 +227,61 @@ class ManualSyncServiceTest {
         verify(chromaVectorService).deleteByFileId(COMPANY_ID, FILE_ID.toString());
         verify(fileService).deleteObject("chat/77");
         verify(manualRepository, never()).save(any());
+        verify(manualChunkRepository, never()).saveAll(any());
+    }
+
+    // ---------------------------------------------------------------- 키워드 검색용 청크 원문
+
+    @Test
+    void 정상_업로드시_Chroma에_넣은_청크와_같은_원문을_같은_index로_저장한다() throws Exception {
+        when(fileService.upload(eq(COMPANY_ID), any(), any()))
+                .thenReturn(File.builder().id(FILE_ID).objectKey("chat/77").build());
+        when(embeddingModel.embedAll(anyList())).thenAnswer(inv -> {
+            List<TextSegment> segs = inv.getArgument(0);
+            return Response.from(segs.stream().map(x -> Embedding.from(new float[]{1f, 0f})).toList());
+        });
+        // 500자를 넘겨 청크가 여러 개 나오게 한다
+        String text = String.join("\n\n", java.util.Collections.nCopies(12, "연차는 사용 기한이 빠른 순서로 차감됩니다. 결재가 최종 승인되면 차감됩니다."));
+        var file = new MockMultipartFile("file", "m.txt", "text/plain", text.getBytes());
+
+        service.uploadAndIndexingManual(file, CATEGORY_ID, EMPLOYEE_ID);
+
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<TextSegment>> vectors = ArgumentCaptor.forClass(List.class);
+        verify(embeddingStore).addAll(anyList(), vectors.capture());
+        @SuppressWarnings("unchecked")
+        ArgumentCaptor<List<ManualChunk>> chunks = ArgumentCaptor.forClass(List.class);
+        verify(manualChunkRepository).saveAll(chunks.capture());
+
+        List<TextSegment> segs = vectors.getValue();
+        List<ManualChunk> rows = chunks.getValue();
+        assertThat(segs).hasSizeGreaterThan(1);
+        assertThat(rows).hasSameSizeAs(segs);
+        for (int i = 0; i < segs.size(); i++) {
+            assertThat(rows.get(i).getContent()).isEqualTo(segs.get(i).text());
+            assertThat(String.valueOf(rows.get(i).getChunkIndex())).isEqualTo(segs.get(i).metadata().toMap().get("index").toString());
+            assertThat(rows.get(i).getCompanyId()).isEqualTo(COMPANY_ID);
+            assertThat(rows.get(i).getCategoryId()).isEqualTo(CATEGORY_ID);
+            assertThat(rows.get(i).getFileId()).isEqualTo(FILE_ID);
+        }
+    }
+
+    @Test
+    void 청크_저장이_실패하면_벡터와_원본파일을_정리하고_오류를_낸다() throws Exception {
+        when(fileService.upload(eq(COMPANY_ID), any(), any()))
+                .thenReturn(File.builder().id(FILE_ID).objectKey("chat/77").build());
+        when(embeddingModel.embedAll(anyList())).thenAnswer(inv -> {
+            List<TextSegment> segs = inv.getArgument(0);
+            return Response.from(segs.stream().map(x -> Embedding.from(new float[]{1f, 0f})).toList());
+        });
+        when(manualChunkRepository.saveAll(any())).thenThrow(new RuntimeException("db down"));
+        var file = new MockMultipartFile("file", "m.txt", "text/plain", "내용입니다.".getBytes());
+
+        assertThatThrownBy(() -> service.uploadAndIndexingManual(file, CATEGORY_ID, EMPLOYEE_ID))
+                .isInstanceOf(InvalidRequestException.class)
+                .hasMessageContaining("매뉴얼 저장 중 오류");
+
+        verify(chromaVectorService).deleteByFileId(COMPANY_ID, FILE_ID.toString());
+        verify(fileService).deleteObject("chat/77");
     }
 }

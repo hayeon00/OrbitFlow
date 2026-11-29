@@ -1,0 +1,16 @@
+﻿기능명,Method,URL,도메인,분류,구분,설명,요청 파라미터,권한,컨트롤러
+단건 질문,POST,/api/auth/chatbot/ask,AI 챗봇,사용자,REST API,대화 저장 없이 회사 매뉴얼(RAG) 기반으로 질문에 답변,"body: question, categoryId(선택)",로그인 사용자,ChatController
+대화방 생성,POST,/api/auth/chatbot/conversations,AI 챗봇,사용자,REST API,매뉴얼 카테고리를 지정해 새 챗봇 대화방 생성,body: manualCategoryId,로그인 사용자,ChatController
+대화방 목록,GET,/api/auth/chatbot/conversations,AI 챗봇,사용자,REST API,내 챗봇 대화방 목록 조회,-,로그인 사용자,ChatController
+대화 메시지 조회,GET,/api/auth/chatbot/conversations/{conversationId}/messages,AI 챗봇,사용자,REST API,대화방의 질문·답변 메시지 이력 조회 (본인 대화방만),path: conversationId,로그인 사용자,ChatController
+메시지 전송,POST,/api/auth/chatbot/conversations/{conversationId}/messages,AI 챗봇,사용자,REST API,질문 전송 → 매뉴얼 벡터 검색(RAG)으로 답변 생성 후 질문·답변 저장,path: conversationId / body: content,로그인 사용자,ChatController
+매뉴얼 업로드,POST,/api/admin/manual/upload,매뉴얼 관리,관리자,REST API,매뉴얼 파일 업로드 후 텍스트 분할·임베딩하여 벡터 DB(Chroma)에 학습,"multipart: file, categoryId","관리자 (ADMIN, COMPANY_ADMIN)",ManualController
+매뉴얼 목록,GET,/api/admin/manual/list,매뉴얼 관리,관리자,REST API,회사 매뉴얼 목록 조회 (카테고리 필터),query: categoryId(선택),"관리자 (ADMIN, COMPANY_ADMIN)",ManualController
+매뉴얼 카테고리 목록,GET,/api/admin/manual/categories,매뉴얼 관리,관리자,REST API,관리 화면용 활성 매뉴얼 카테고리 목록,-,"관리자 (ADMIN, COMPANY_ADMIN)",ManualController
+매뉴얼 삭제,DELETE,/api/admin/manual/{manualId},매뉴얼 관리,관리자,REST API,매뉴얼을 삭제 상태로 변경하고 벡터 DB의 임베딩 제거,path: manualId,"관리자 (ADMIN, COMPANY_ADMIN)",ManualController
+매뉴얼 활성 상태 변경,PATCH,/api/admin/manual/{manualId}/active,매뉴얼 관리,관리자,REST API,매뉴얼을 챗봇 검색 대상에 포함/제외,path: manualId / query: isActive,"관리자 (ADMIN, COMPANY_ADMIN)",ManualController
+매뉴얼 카테고리 생성,POST,/api/admin/manual/categories,매뉴얼 관리,관리자,REST API,매뉴얼 카테고리 생성,"body: categoryName, description, sortOrder","관리자 (ADMIN, COMPANY_ADMIN)",ManualCategoryController
+매뉴얼 카테고리 수정,PUT,/api/admin/manual/categories/{categoryId},매뉴얼 관리,관리자,REST API,매뉴얼 카테고리 수정,"path: categoryId / body: categoryName, description, sortOrder","관리자 (ADMIN, COMPANY_ADMIN)",ManualCategoryController
+매뉴얼 카테고리 삭제,DELETE,/api/admin/manual/categories/{categoryId},매뉴얼 관리,관리자,REST API,매뉴얼 카테고리 삭제,path: categoryId,"관리자 (ADMIN, COMPANY_ADMIN)",ManualCategoryController
+매뉴얼 카테고리 조회 (사용자),GET,/api/manual/categories,AI 챗봇,사용자,REST API,챗봇 대화 시 선택할 활성 매뉴얼 카테고리 목록,-,로그인 사용자,ManualUserController
+챗봇 매뉴얼 관리 화면,GET,/view/admin/chatbot,매뉴얼 관리,관리자,화면,매뉴얼 업로드·카테고리 관리 화면,-,관리자 화면 (데이터는 관리자 API로 조회),ChatbotViewController

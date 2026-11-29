@@ -1,0 +1,33 @@
+﻿기능명,Method,URL,도메인,분류,구분,설명,요청 파라미터,권한,컨트롤러
+적용 근태 규칙 조회,GET,/api/attendance/active-rule,출퇴근,사용자,REST API,"오늘 나에게 적용되는 출퇴근·휴게 시간 조회 (사원별 예외 규칙이 있으면 우선, 없으면 회사 기본 규칙)",-,로그인 사용자,CommuteController
+오늘 근태 조회,GET,/api/attendance/today,출퇴근,사용자,REST API,오늘의 실제 출근·퇴근 시각과 근태 상태 조회 (기록이 없으면 미기록으로 표시),-,로그인 사용자,CommuteController
+출근,POST,/api/attendance/checkin,출퇴근,사용자,REST API,"현재 시각을 출근 시각으로 저장하고, 적용 근무 규칙 기준으로 정상(ON_TIME)/지각(LATE) 판정 후 근무 상태를 갱신. 승인된 반차·출장·외근 반영. 같은 날 중복 요청은 기존 기록 반환(멱등)",-,로그인 사용자,CommuteController
+퇴근,POST,/api/attendance/checkout,출퇴근,사용자,REST API,출근 기록과 퇴근 가능 시간(반차 정책 포함)을 확인한 뒤 퇴근 시각을 기록하고 근무 상태를 퇴근으로 변경. 조건부 UPDATE로 1회만 성공,-,로그인 사용자,CommuteController
+자리비움 시작,POST,/api/attendance/away/start,출퇴근,사용자,REST API,근무 중 자리비움 상태로 전환,-,로그인 사용자,CommuteController
+자리비움 종료,POST,/api/attendance/away/end,출퇴근,사용자,REST API,자리비움 해제 후 업무 복귀,-,로그인 사용자,CommuteController
+사원 근무 상태 조회,GET,/api/attendance/work-status/{employeeId},출퇴근,사용자,REST API,같은 회사 사원의 현재 근무 상태(근무 중·휴가·출장·외근 등) 조회,path: employeeId,로그인 사용자,CommuteController
+월별 근태 내역 조회,GET,/api/attendance/history/monthly,출퇴근,사용자,REST API,"월 또는 기간·근태 상태 조건으로 일자별 출퇴근 시각·근무 시간·근태 상태를 조회하고, 기간 내 총 근무 시간·지각 횟수·결근 일수를 함께 집계","query: year, month, startDate, endDate, status(기본 ALL), page, size(기본 31)",로그인 사용자,AttendanceHistoryController
+연차 요약 조회,GET,/api/leave/summary,연차/휴가,사용자,REST API,선택한 연도의 부여·사용·잔여 연차와 입사일 조회,"query: year(선택, 기본 올해)",로그인 사용자,LeaveController
+휴가 신청 내역 조회,GET,/api/leave/history,연차/휴가,사용자,REST API,"내 휴가 신청 내역과 결재 상태 조회 (필터, 페이지네이션)","query: year, typeName, status, startDate, endDate, page, size",로그인 사용자,LeaveController
+연차 차감 내역 조회,GET,/api/leave/usage,연차/휴가,사용자,REST API,연도별 연차 사용(차감) 내역 조회,"query: year, typeName, status, startDate, endDate, page, size",로그인 사용자,LeaveController
+휴가 유형 목록,GET,/api/leave/types,연차/휴가,사용자,REST API,신청 가능한 휴가 유형 조회 (연차 차감 유형만 필터 가능),query: isCountable(선택),로그인 사용자,LeaveController
+잔여 연차 조회,GET,/api/leave/remaining,연차/휴가,사용자,REST API,만료되지 않은 발생분 기준 현재 사용 가능한 잔여 연차 조회,-,로그인 사용자,LeaveController
+휴가 신청 사전 검증,POST,/api/leave/validate,연차/휴가,사용자,REST API,"결재 상신 전 신청 기간의 근무일·휴일, 출장·외근 충돌, 잔여 연차를 검증해 차감 예정 일수 반환","body: startDate, endDate, leaveTypeId",로그인 사용자,LeaveController
+금일 근태 요약,GET,/api/admin/attendance/summary,대시보드,관리자,REST API,오늘 전사 인원과 정상출근·지각·결근·휴가·외근·출장 인원 요약,-,"관리자 (ADMIN, COMPANY_ADMIN)",AttendanceDashboardController
+전사 근태 목록,GET,/api/admin/attendance/list,대시보드,관리자,REST API,"회사 전체 직원의 출근·퇴근 시각, 근무 시간, 근태 상태 조회. 기간·근태 상태·이름/사번 검색, 페이지 단위 조회","query: startDate, endDate, status, keyword, page, size","관리자 (ADMIN, COMPANY_ADMIN)",AttendanceDashboardController
+근태 기록 정정,PATCH,/api/admin/attendance/update/{id},대시보드,관리자,REST API,관리자가 근태 상태·출퇴근 시각을 사유와 함께 정정 (정정 기록은 자동 동기화에서 보호),"path: id / body: employeeId, status, correctionReason, commuteAt, leaveAt","관리자 (ADMIN, COMPANY_ADMIN)",AttendanceDashboardController
+회사 기본 규칙 조회,GET,/api/admin/rules/default,근태규칙,관리자,REST API,회사 기본 출퇴근·점심 휴게 시간 조회,-,"관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+회사 기본 규칙 수정,PUT,/api/admin/rules/default,근태규칙,관리자,REST API,회사 기본 출퇴근·점심 휴게 시간 수정 (시간·휴게시간 유효성 검증),"body: defaultStartTime, defaultEndTime, defaultBreakMinutes, breakStartTime, breakEndTime","관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+사원별 예외 규칙 목록,GET,/api/admin/rules/exception,근태규칙,관리자,REST API,"사원별 예외 근무 규칙 목록 조회 (대상 사원·사번, 적용 기간, 출퇴근·휴게 시간, 사유, 등록일)",-,"관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+사원별 예외 규칙 상세,GET,/api/admin/rules/exception/{ruleId},근태규칙,관리자,REST API,사원별 예외 근무 규칙 상세 조회,path: ruleId,"관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+사원별 예외 규칙 등록,POST,/api/admin/rules/exception,근태규칙,관리자,REST API,특정 사원의 기간별 예외 근무 시간 등록 (같은 사원의 기간 중복 방지),"body: employeeId, startTime, endTime, breakMinutes, reason, validFrom, validTo, breakStartTime, breakEndTime","관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+사원별 예외 규칙 수정,PUT,/api/admin/rules/exception/{ruleId},근태규칙,관리자,REST API,예외 근무 규칙 수정 및 활성/비활성 전환,"path: ruleId / body: startTime, endTime, breakMinutes, reason, validFrom, validTo, isActive, breakStartTime, breakEndTime","관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+사원별 예외 규칙 삭제,DELETE,/api/admin/rules/exception/{ruleId},근태규칙,관리자,REST API,예외 근무 규칙 삭제,path: ruleId,"관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+반차 시간 정책 조회,GET,/api/admin/rules/leave-time-policy,근태규칙,관리자,REST API,회사별 오전반차 복귀 시각·오후반차 퇴근 시각 조회,-,"관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+반차 시간 정책 수정,PUT,/api/admin/rules/leave-time-policy,근태규칙,관리자,REST API,회사별 오전반차 복귀 시각·오후반차 퇴근 시각 저장,"body: morningHalfReturnTime, afternoonHalfLeaveTime","관리자 (ADMIN, COMPANY_ADMIN)",AttendanceRuleController
+출퇴근 화면,GET,/view/attendance/commute,출퇴근,사용자,화면,출퇴근·자리비움 화면,-,로그인 화면 (데이터는 인증된 API로 조회),CommuteViewController
+월별 근태 화면,GET,/view/attendance/monthly,출퇴근,사용자,화면,월별 근태 내역 화면,-,로그인 화면 (데이터는 인증된 API로 조회),AttendanceHistoryViewController
+내 연차 현황 화면,GET,/view/attendance/annual-leave,연차/휴가,사용자,화면,내 연차 현황 화면,-,로그인 화면 (데이터는 인증된 API로 조회),LeaveViewController
+휴가 신청 현황 화면,GET,/view/attendance/leave-history,연차/휴가,사용자,화면,휴가 신청 현황 화면,-,로그인 화면 (데이터는 인증된 API로 조회),LeaveViewController
+근태 대시보드 화면,GET,/view/admin/attendance/dashboard,대시보드,관리자,화면,관리자 근태 대시보드 화면,-,관리자 화면 (데이터는 관리자 API로 조회),AttendanceDashboardViewController
+근태 규칙 관리 화면,GET,/view/admin/attendance/rules,근태규칙,관리자,화면,"회사 기본·사원별 예외 규칙, 반차 정책 관리 화면",-,관리자 화면 (데이터는 관리자 API로 조회),AttendanceRuleViewController
